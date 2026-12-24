@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ankit Mohan Biswas — Portfolio</title>
+  <meta name="description" content="Ankit Mohan Biswas — AI-ML student building quantum-classical machine learning and multi-agent systems. A small pixel-art notebook portfolio.">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#E8DCC4">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23E8DCC4'/%3E%3Crect x='3' y='5' width='9' height='8' fill='%239A6B45'/%3E%3Crect x='11' y='8' width='3' height='4' fill='%23C9986B'/%3E%3Crect x='8' y='2' width='4' height='3' fill='%23E8892B'/%3E%3Crect x='4' y='3' width='2' height='3' fill='%238A5936'/%3E%3Crect x='6' y='7' width='2' height='2' fill='%232B2118'/%3E%3C/svg%3E">
+
+  <!-- Local typefaces in assets/fonts/: Doto (display), Newsreader (text), DM Mono (labels).
+       Fallback stacks live in style.css. Preload only the two fonts used above the fold. -->
+  <link rel="preload" href="assets/fonts/doto.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/newsreader-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!--
+    FILM GRAIN — inline SVG noise filter, no image file.
+    feTurbulence generates the grain; CSS (.grain) fixes it over the page and
+    keeps it subtle. It never blocks clicks (pointer-events: none).
+  -->
+  <svg class="grain" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <filter id="grain-filter" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" seed="11" stitchTiles="stitch" result="noise"></feTurbulence>
+      <feColorMatrix in="noise" type="saturate" values="0"></feColorMatrix>
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="0.62"></feFuncA>
+      </feComponentTransfer>
+    </filter>
+    <rect width="100%" height="100%" filter="url(#grain-filter)"></rect>
+  </svg>
+
+  <!-- ============================================================ HEADER
+       Template: little pet (left) · ANKIT'S PORTFOLIO / projects built. (centre-left) · Download CV (right)
+  -->
+  <header class="site-header shell">
+    <!--
+      PIXEL CAPYBARA — inline SVG, no image file.
+      Idle: slow blink. Hover / tap / keyboard focus: ears wiggle, happy eyes,
+      and the little orange on its head bounces. Animation lives in style.css.
+    -->
+    <button class="pet" id="pet" type="button" aria-label="Ankit's capybara mascot. Press to say hi.">
+      <svg class="pet-art" viewBox="0 0 64 64" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+        <!-- ground shadow -->
+        <rect x="10" y="60" width="44" height="4" fill="#2B2118" opacity=".14"/>
+
+        <!-- ears -->
+        <g class="pet-ear pet-ear--left">
+          <rect x="12" y="12" width="8" height="14" fill="#875936"/>
+          <rect x="16" y="16" width="4" height="4" fill="#DB927E"/>
+        </g>
+        <g class="pet-ear pet-ear--right">
+          <rect x="40" y="12" width="8" height="14" fill="#875936"/>
+          <rect x="40" y="16" width="4" height="4" fill="#DB927E"/>
+        </g>
+
+        <!-- small orange on its head -->
+        <g class="pet-orange">
+          <rect x="36" y="4" width="4" height="4" fill="#4F6337"/>
+          <rect x="40" y="8" width="4" height="4" fill="#647A47"/>
+          <rect x="24" y="8" width="12" height="4" fill="#EE8B2E"/>
+          <rect x="24" y="12" width="16" height="8" fill="#EE8B2E"/>
+          <rect x="24" y="20" width="12" height="4" fill="#EE8B2E"/>
+          <rect x="28" y="12" width="4" height="4" fill="#FFCB70"/>
+        </g>
+
+        <!-- head and sitting body -->
+        <rect x="16" y="20" width="28" height="4" fill="#A36F45"/>
+        <rect x="12" y="24" width="36" height="8" fill="#A36F45"/>
+        <rect x="8" y="32" width="40" height="20" fill="#A36F45"/>
+        <rect x="8" y="48" width="8" height="4" fill="#875936"/>
+        <rect x="12" y="52" width="36" height="8" fill="#875936"/>
+        <rect x="24" y="40" width="16" height="12" fill="#B07B50"/>
+
+        <!-- feet -->
+        <rect x="16" y="56" width="8" height="4" fill="#6E4629"/>
+        <rect x="32" y="56" width="8" height="4" fill="#6E4629"/>
+
+        <!-- light snout -->
+        <rect x="44" y="36" width="12" height="12" fill="#C89364"/>
+        <rect x="44" y="48" width="8" height="4" fill="#A36F45"/>
+
+        <!-- nose and mouth -->
+        <rect x="52" y="36" width="4" height="8" fill="#2B2118"/>
+        <rect x="48" y="44" width="4" height="4" fill="#2B2118"/>
+
+        <!-- eye states: open (idle blink) · closed (blink frame) · happy (hover / focus / tap) -->
+        <g class="pet-eye pet-eye-open">
+          <rect x="32" y="28" width="8" height="8" fill="#2B2118"/>
+          <rect x="32" y="28" width="4" height="4" fill="#F2E8D5"/>
+        </g>
+        <g class="pet-eye pet-eye-closed">
+          <rect x="32" y="32" width="8" height="4" fill="#2B2118"/>
+        </g>
+        <g class="pet-eye pet-eye-happy">
+          <rect x="28" y="32" width="4" height="4" fill="#2B2118"/>
+          <rect x="32" y="28" width="4" height="4" fill="#2B2118"/>
+          <rect x="36" y="32" width="4" height="4" fill="#2B2118"/>
+        </g>
+
+        <!-- blush (shows when happy) -->
+        <g class="pet-blush">
+          <rect x="28" y="40" width="8" height="4" fill="#DB927E"/>
+        </g>
+      </svg>
+    </button>
+
+    <!-- EDIT: your name / title / tagline -->
+    <div class="title-block">
+      <h1 class="site-title"><span class="title-word">ANKIT'S</span> <span class="title-word">PORTFOLIO</span></h1>
+      <p class="tagline"><span class="tagline-text">projects built.</span><span class="tagline-caret" aria-hidden="true">_</span></p>
+    </div>
+
+    <!-- EDIT: replace assets/cv.pdf with your latest CV, keeping the same filename. -->
+    <a class="cv-button" href="assets/cv.pdf" download="Ankit_Mohan_Biswas_CV.pdf">
+      <svg class="cv-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+        <path d="M8 2h4v7h3v3h-2v2h-2v2h-2v-2H7v-2H5V9h3z" fill="currentColor"/>
+        <path d="M3 17h14v2H3z" fill="currentColor"/>
+      </svg>
+      <span>Download CV</span>
+    </a>
+  </header>
+
+  <!-- ============================================================ MAIN -->
+  <main id="main" class="workspace shell">
+    <!-- Left column from the template: education panel (with school + college), then quick contact links. -->
+    <aside class="side-column" aria-label="Education and contact">
+      <section class="edu-card panel" aria-labelledby="edu-title">
+        <div class="panel-head">
+          <h2 class="panel-title" id="edu-title">
+            <svg class="panel-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+              <path d="M6 1 1 4l5 3 5-3zM2 5.5V8c0 1.2 1.8 2.3 4 2.3S10 9.2 10 8V5.5L6 7.8z" fill="currentColor"/>
+            </svg>
+            Education
+          </h2>
+          <span class="panel-code" aria-hidden="true">01</span>
+        </div>
+
+        <ol class="edu-list">
+          <li class="edu-item">
+            <p class="edu-step"><span class="edu-num">1)</span> School</p>
+            <!-- EDIT: your school's name is not in the CV, so this line stays generic. Replace "Higher Secondary" with e.g. "St. Xavier's School — Higher Secondary" if you want it shown. -->
+            <p class="edu-name">Higher Secondary</p>
+            <p class="edu-meta">Kolkata, West Bengal</p>
+          </li>
+          <li class="edu-item">
+            <p class="edu-step"><span class="edu-num">2)</span> College</p>
+            <p class="edu-name">Dr. Sudhir Chandra Sur Institute of Technology</p>
+            <!-- EDIT: degree, location. The degree stays whole, including "(AI-ML)".
+                 The orange square before "Kolkata" is CSS (.edu-place::before) and
+                 opens line two if the meta wraps, so no dot is left dangling. -->
+            <p class="edu-meta"><span class="nowrap">B.Tech CSE (AI-ML)</span> <span class="nowrap edu-place"><span class="sr-only">, </span>Kolkata</span></p>
+            <ul class="chip-row" aria-label="Graduation and grade">
+              <li class="pixel-chip">Graduating 2027</li>
+              <li class="pixel-chip pixel-chip--accent">CGPA 8.1 / 10</li>
+            </ul>
+          </li>
+        </ol>
+
+        <div class="edu-now">
+          <p class="mini-label">Now</p>
+          <p>Research Intern at Boise State University (Remote) — hybrid quantum models for EEG motor imagery.</p>
+        </div>
+      </section>
+
+      <section class="contact-card panel" aria-labelledby="contact-title">
+        <div class="panel-head">
+          <h2 class="panel-title panel-title--small" id="contact-title">Say hello</h2>
+          <span class="panel-code" aria-hidden="true">02</span>
+        </div>
+        <!-- EDIT: update email / social handles here and in the footer if they change. -->
+        <ul class="contact-list">
+          <li>
+            <span class="contact-label">email</span>
+            <a href="mailto:ankitmb777@gmail.com">ankitmb777@gmail.com</a>
+          </li>
+          <li>
+            <span class="contact-label">github</span>
+            <a href="https://github.com/ankitmohanbiswas" target="_blank" rel="noopener noreferrer">@ankitmohanbiswas<span class="sr-only"> (opens in a new tab)</span></a>
+          </li>
+          <li>
+            <span class="contact-label">linkedin</span>
+            <a href="https://www.linkedin.com/in/anteque" target="_blank" rel="noopener noreferrer">in/anteque<span class="sr-only"> (opens in a new tab)</span></a>
+          </li>
+        </ul>
+        <p class="contact-place">Kolkata, India · IST (UTC+5:30)</p>
+      </section>
+    </aside>
+
+    <!--
+      PROJECT CHAIN — the big circle from the template.
+      A vertical chain of square nodes connected by pixel squiggles.
+      Scroll parallax + reveal are layered on by script.js; without JavaScript
+      (or with reduced motion) everything is static and fully readable.
+    -->
+    <section class="projects" id="projects" aria-labelledby="projects-heading">
+      <div class="orbit" id="orbit">
+        <div class="orbit-ring" aria-hidden="true"></div>
+
+        <div class="projects-bar">
+          <h2 class="projects-heading" id="projects-heading">Project chain</h2>
+          <p class="projects-hint" aria-hidden="true">scroll to read <span class="hint-arrow">↓</span></p>
+        </div>
+
+        <!-- decorative pixel stars (hidden on small screens) -->
+        <svg class="pixel-star star-a" viewBox="0 0 12 12" data-parallax="1.9" aria-hidden="true" focusable="false"><path d="M5 0h2v4h4v2H7v4H5V6H1V4h4z" fill="currentColor"/></svg>
+        <svg class="pixel-star star-b" viewBox="0 0 12 12" data-parallax="-1.6" aria-hidden="true" focusable="false"><path d="M5 1h2v3h3v2H7v3H5V6H2V4h3z" fill="currentColor"/></svg>
+        <svg class="pixel-star star-c" viewBox="0 0 12 12" data-parallax="1.3" aria-hidden="true" focusable="false"><path d="M5 0h2v4h4v2H7v4H5V6H1V4h4z" fill="currentColor"/></svg>
+        <svg class="pixel-star star-d" viewBox="0 0 12 12" data-parallax="-2.0" aria-hidden="true" focusable="false"><path d="M5 1h2v3h3v2H7v3H5V6H2V4h3z" fill="currentColor"/></svg>
+
+        <!--
+          EDIT: project entries below. Each <li class="chain-item"> is one node on the chain.
+          data-parallax controls how strongly that row drifts while scrolling:
+          positive = moves against scroll, negative = with scroll, 0 = static.
+        -->
+        <ol class="project-chain">
+          <li class="chain-item" data-parallax="0.8">
+            <span class="chain-node" aria-hidden="true">01</span>
+            <svg class="chain-connector" viewBox="0 0 8 40" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M4 0 L1 5 L7 10 L1 15 L7 20 L1 25 L7 30 L1 35 L4 40" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+            <article class="project">
+              <div class="project-top">
+                <h3 class="project-title">Molecular Quantum Layer</h3>
+                <!-- EDIT: point this at the project's repo or live demo when public. -->
+                <a class="project-link" href="https://github.com/ankitmohanbiswas" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+              </div>
+              <p class="project-desc">Benchmarked a 4-qubit VQC on 1,117 molecules: matched RBF ridge, trailed random forest. An honest negative result with a live JS simulator.</p>
+              <ul class="tag-list" aria-label="Focus and stack">
+                <li class="tag-focus">quantum ML</li>
+                <li>PennyLane</li>
+                <li>RDKit</li>
+                <li>JS simulator</li>
+              </ul>
+            </article>
+          </li>
+
+          <li class="chain-item" data-parallax="-0.55">
+            <span class="chain-node" aria-hidden="true">02</span>
+            <svg class="chain-connector" viewBox="0 0 8 40" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M4 0 L1 5 L7 10 L1 15 L7 20 L1 25 L7 30 L1 35 L4 40" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+            <article class="project">
+              <div class="project-top">
+                <h3 class="project-title">Tuition Agent</h3>
+                <a class="project-link" href="https://github.com/ankitmohanbiswas" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+              </div>
+              <p class="project-desc">Five-agent pipeline that turns chapter photos into notes, practice sheets, tests and graded feedback, delivered through Google Classroom.</p>
+              <ul class="tag-list" aria-label="Focus and stack">
+                <li class="tag-focus">agents · edtech</li>
+                <li>Google ADK</li>
+                <li>LiteLLM</li>
+                <li>Streamlit</li>
+              </ul>
+            </article>
+          </li>
+
+          <li class="chain-item" data-parallax="0.65">
+            <span class="chain-node" aria-hidden="true">03</span>
+            <svg class="chain-connector" viewBox="0 0 8 40" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M4 0 L1 5 L7 10 L1 15 L7 20 L1 25 L7 30 L1 35 L4 40" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+            <article class="project">
+              <div class="project-top">
+                <h3 class="project-title">MarketPulse</h3>
+                <a class="project-link" href="https://github.com/ankitmohanbiswas/MARKETPULSE" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+              </div>
+              <p class="project-desc">Planner, three parallel researchers, fact-checker, analyst and writer turn any company or topic query into a structured competitive report.</p>
+              <ul class="tag-list" aria-label="Focus and stack">
+                <li class="tag-focus">agents · research</li>
+                <li>Google ADK</li>
+                <li>Cloud Run</li>
+                <li>Docker</li>
+              </ul>
+            </article>
+          </li>
+
+          <li class="chain-item" data-parallax="-0.4">
+            <span class="chain-node" aria-hidden="true">04</span>
+            <article class="project">
+              <div class="project-top">
+                <h3 class="project-title">SchemeShield</h3>
+                <a class="project-link" href="https://github.com/ankitmohanbiswas/SCHEME-SHIELD" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+              </div>
+              <p class="project-desc">RAG pipeline (FAISS + LLaMA 3.1) that flags corruption in government scheme data and asks clarifying questions when evidence is weak.</p>
+              <ul class="tag-list" aria-label="Focus and stack">
+                <li class="tag-focus">rag · public data</li>
+                <li>FAISS</li>
+                <li>LLaMA 3.1</li>
+                <li>AWS</li>
+              </ul>
+            </article>
+          </li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================================================ FOOTER -->
+  <footer class="site-footer shell">
+    <div class="footer-inner">
+      <p class="footer-note">© 2026 Ankit Mohan Biswas · built pixel by pixel.</p>
+      <!-- EDIT: extra projects from the CV; remove or update as needed. -->
+      <p class="footer-also">Also built: Hybrid Log Classification&nbsp;· Network Intrusion Detection&nbsp;· RLHF Code Generation&nbsp;· Pegasus Summarization&nbsp;— more on <a href="https://github.com/ankitmohanbiswas" target="_blank" rel="noopener noreferrer">GitHub<span class="sr-only"> (opens in a new tab)</span></a>.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
