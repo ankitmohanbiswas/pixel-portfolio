@@ -95,7 +95,7 @@ Project-link notes:
 
 ## How the project chain behaves
 
-The HTML is a plain ordered list first. With JavaScript enabled and motion allowed, `script.js` adds `html.has-deck` plus one mode class. Without it, every project is a flat card in the vertical chain with visible nodes and connectors.
+The HTML is a plain ordered list first. With JavaScript enabled, `script.js` adds `html.has-deck` plus one mode class and drives the stack unfold from scroll. With JavaScript disabled/blocked, every project stays a flat card in the vertical chain with visible nodes and connectors.
 
 ### Starting stack
 
@@ -126,8 +126,8 @@ The HTML is a plain ordered list first. With JavaScript enabled and motion allow
 
 ### Reduced motion, no script, print
 
-- With `prefers-reduced-motion: reduce`, the script never adds `.has-deck`; it also tears the deck down live if the preference changes while the page is open. Every project is a plain visible card in the vertical chain, the `01 / 04` counter and "scroll to unfold" hint are hidden, CSS animations (blink, caret, arrow nudge, pet wiggle) stop, smooth scrolling is off and scroll-linked transforms are cleared.
-- With JavaScript disabled/blocked, the same plain chain renders from HTML/CSS alone: all four projects visible, nodes and squiggles shown, no counter/hint. Download CV, mailto and social links still work.
+- With `prefers-reduced-motion: reduce`, ambient and automatic motion is switched off: no parallax or orbit-ring drift, no blinking caret, pet or arrow animations, no smooth scrolling, no landing wobble, no transitions, and no catch-up smoothing (the deck follows scroll 1:1 and jumps straight to the new progress on PageDown/Home/End instead of easing there). The stack unfold itself **stays on**, because the visitor drives every step by scrolling — the layers still drop out of the pile into the vertical chain, just without the flourishes. The preference is watched live, so toggling it turns parallax/wobble off or on without losing the current unfold position.
+- With JavaScript disabled/blocked, no deck is created: all four projects render from HTML/CSS alone as a plain visible vertical chain, nodes and squiggles shown, no counter or hint. Download CV, mailto and social links still work.
 - Print hides grain, skip link, pet, CV button, stars and project status bits, and unwraps the deck into a flat list.
 
 Tuning lives near the top of section 3 in `script.js` (mode thresholds and timings) and in sections 7, 9 and 10 of `style.css` (stack offsets, gaps, orbit padding, card sizing).
@@ -175,7 +175,7 @@ GitHub Pages redeploys automatically, usually within a minute or two. All paths 
 - The capybara is a real `<button>` with an `aria-label`: click/tap, Enter and Space replay the happy burst; hover and keyboard focus trigger it in CSS. Its ear, eye and orange pieces are decorative SVG.
 - Decorative SVG (grain, icons, stars, connectors, nodes), panel codes, the `01 / 04` readout and the scroll hint are hidden from assistive tech. New-tab links carry hidden “(opens in a new tab)” text. The 3D/layer transforms happen on real DOM cards so project text stays selectable and styled.
 - Waiting layers in the stack use `visibility: hidden` and `pointer-events: none`, so keyboard users cannot tab into hidden project links; as soon as a layer starts moving, its card becomes focusable. All four project links are focusable at the end of the unfold.
-- `prefers-reduced-motion: reduce` removes the blink, pet/arrow/caret animations, smooth scrolling and the stack-unfold deck (see above).
+- `prefers-reduced-motion: reduce` stops the blink, pet/arrow/caret animations, smooth scrolling, parallax, ring drift, transitions, landing wobble and catch-up smoothing; the project chain stays a directly scroll-driven unfold (see above).
 - Without the script, all content is visible in the plain chain and Download CV still works.
 - Tested with keyboard-only navigation, reduced-motion (fresh and toggled live), script blocked, `file://`, and across the viewport matrix; no console errors or failed requests.
 

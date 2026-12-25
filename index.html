@@ -12,7 +12,7 @@
   <!-- Local typefaces in assets/fonts/: Doto (display), Newsreader (text),
        DM Mono (labels). Fallback stacks and @font-face rules live in style.css;
        no preload hints, so opening this file directly is clean too. -->
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -219,12 +219,12 @@
 
     <!--
       PROJECT CHAIN — the big circle from the template, now a stack of layers.
-      At rest (and without JavaScript / with reduced motion) all four projects
-      are plain index cards in a vertical chain.
-      With motion: project 01 is the front layer of a stack. As you scroll, the
-      layers underneath peel out one at a time, slide behind the chain and
-      settle below the previous card to build the vertical chain. At rest the
-      settled cards never overlap. script.js drives the deck; CSS fallback works
+      Without JavaScript all four projects are plain index cards in a vertical
+      chain. With script.js: project 01 is the front layer of a stack. As you
+      scroll, the layers underneath come down one at a time and settle below
+      the previous card to build the vertical chain. At rest the settled cards
+      never overlap. Reduced motion keeps this scroll-linked unfold but stops
+      parallax and wobble. script.js drives the deck; CSS fallback works
       without it.
     -->
     <section class="projects" id="projects" aria-labelledby="projects-heading">
@@ -250,10 +250,10 @@
             <div class="project-stage" id="project-stage">
               <!--
                 EDIT: project entries below. Each <li class="chain-item"> is one layer / card.
-                Desktop with motion or a tall phone/tablet: script.js turns the list into a
-                pinned stack-unfolding deck. Other sizes, no JavaScript or reduced motion: a
-                plain vertical chain of cards. Every item except the last carries a
-                .chain-connector SVG.
+                Desktop or a tall phone/tablet: script.js turns the list into a pinned stack-unfolding
+                deck. Other sizes: the stage scrolls normally and unfolds as it passes. No JavaScript:
+                a plain vertical chain of cards (reduced motion keeps the scroll-linked unfold, minus
+                parallax and wobble). Every item except the last carries a .chain-connector SVG.
               -->
               <ol class="project-chain">
                 <li class="chain-item">
@@ -345,6 +345,6 @@
     </div>
   </footer>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=3"></script>
 </body>
 </html>

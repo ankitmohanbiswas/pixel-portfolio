@@ -24,9 +24,12 @@
       - scrub (narrow or short windows): the rounded orbit scrolls normally
               and progress follows its trip through the viewport.
 
-      With JavaScript disabled — or with prefers-reduced-motion: reduce —
-      no deck class is added and every project is a plain visible card in the
-      vertical chain. Forced colors / print also fall back via CSS.
+      With JavaScript disabled no deck class is added and every project is a
+      plain visible card in the vertical chain. With prefers-reduced-motion:
+      reduce, ambient motion (parallax, ring drift, CSS animations, the landing
+      wobble and catch-up smoothing) is switched off, but the stack unfold
+      itself stays on because the visitor drives every step by scrolling.
+      Forced colors / print also fall back via CSS.
    ========================================================================== */
 
 (function () {
@@ -119,7 +122,7 @@
 
   var parallaxRaf = 0;
   var parallaxBases = [];
-  var isMotionOn = false;
+  var parallaxOn = false;
 
   /* Natural document top of the orbit, even while #projects-pin is stuck.
      Measured from the non-sticky runway so remeasuring mid-scroll never
@@ -161,7 +164,7 @@
   /* Apply parallax for the current scroll position. Reads/writes are batched. */
   function paintParallax() {
     parallaxRaf = 0;
-    if (!isMotionOn) return;
+    if (!parallaxOn) return;
 
     var scrollY = getScrollY();
     var viewportH = window.innerHeight || root.clientHeight;
@@ -181,7 +184,7 @@
   }
 
   function requestParallax() {
-    if (!isMotionOn || parallaxRaf) return;
+    if (!parallaxOn || parallaxRaf) return;
     parallaxRaf = window.requestAnimationFrame(paintParallax);
   }
 
@@ -217,6 +220,7 @@
   var LANDING_WOBBLE = 1.2;   // degrees of settle wobble as a layer lands
 
   var reduceMq = reduceMotion;
+  var calmDeck = false;       // prefers-reduced-motion: direct scroll mapping, no wobble
 
   var deckOn = false;
   var activeMode = '';        // 'pin' | 'scrub'
@@ -231,12 +235,6 @@
   var deckCounter = '';
   var stackDx = 12;           // px each stacked layer peeks out to the right (read from CSS)
   var stackDy = 14;           // px each stacked layer peeks out at the bottom (read from CSS)
-
-  var ITEM_PROPS = [
-    '--tx', '--ty', '--rot', '--scale',
-    '--layer-content', '--layer-z',
-    '--node', '--node-scale', '--conn'
-  ];
 
   function getMode() {
     var vw = window.innerWidth || root.clientWidth;
@@ -254,17 +252,6 @@
     var phase = (1 - STEP_LEAD - STEP_TAIL) / steps;
     var start = STEP_LEAD + (layerIndex - 1) * phase;
     return { start: start, dur: phase * STEP_DUTY };
-  }
-
-  function clearDeckStyles() {
-    if (runway) runway.style.removeProperty('height');
-    if (pin) pin.style.removeProperty('--pin-top');
-    items.forEach(function (item) {
-      item.classList.remove('is-stacked', 'is-current');
-      ITEM_PROPS.forEach(function (prop) {
-        item.style.removeProperty(prop);
-      });
-    });
   }
 
   /* Measure natural card geometry (transforms do not affect offsetTop/Left,
@@ -447,7 +434,8 @@
         var scale = g.scale0 + (1 - g.scale0) * e;
         var tx = (g.width / 2) * (1 - scale) + rx;
         var ty = (g.height / 2) * (1 - scale) + ry;
-        var rot = g.rot0 * (1 - e) + LANDING_WOBBLE * Math.sin(Math.PI * 2 * e) * (1 - e);
+        var wobble = calmDeck ? 0 : LANDING_WOBBLE;
+        var rot = g.rot0 * (1 - e) + wobble * Math.sin(Math.PI * 2 * e) * (1 - e);
 
         // The text is already printed on the card and slides out with it from
         // under the layer above (that layer occludes the covered part). It
@@ -505,7 +493,8 @@
     deckLastTs = ts;
 
     var diff = targetP - displayP;
-    if (Math.abs(diff) < 0.0005) {
+    // Reduced motion: follow scroll directly — no catch-up easing, no wobble.
+    if (calmDeck || Math.abs(diff) < 0.0005) {
       displayP = targetP;
       paintDeck(displayP);
       deckLastTs = 0;
@@ -561,58 +550,43 @@
     syncDeck();
   }
 
-  function disableDeck() {
-    if (!deckOn) return;
-    deckOn = false;
-    if (deckRaf) {
-      window.cancelAnimationFrame(deckRaf);
-      deckRaf = 0;
-    }
-    deckLastTs = 0;
-    root.classList.remove('has-deck', 'deck-pin', 'deck-scrub');
-    clearDeckStyles();
-    geo = null;
-    activeMode = '';
-    deckActive = -1;
-    deckCounter = '';
-    targetP = 0;
-    displayP = 0;
-    if (currentEl) currentEl.textContent = '01';
-  }
-
   if (totalEl) totalEl.textContent = pad2(items.length);
 
   /* ------------------------------------------------------------------------
-     Motion on / off + events
+     Motion preferences + events
      ------------------------------------------------------------------------ */
-  function enableMotion() {
-    if (isMotionOn) return;
-    isMotionOn = true;
+  function enableParallax() {
+    if (parallaxOn) return;
+    parallaxOn = true;
     measureParallax();
     paintParallax();
-    enableDeck();
   }
 
-  function disableMotion() {
-    isMotionOn = false;
+  function disableParallax() {
+    parallaxOn = false;
     if (parallaxRaf) {
       window.cancelAnimationFrame(parallaxRaf);
       parallaxRaf = 0;
     }
     clearParallaxStyles();
-    disableDeck();
   }
 
+  /* prefers-reduced-motion: reduce switches off ambient motion (parallax,
+     ring drift, CSS animations, landing wobble, catch-up smoothing). The
+     stack unfold stays available because the visitor drives it directly by
+     scrolling; the deck simply follows scroll 1:1 instead of easing after it. */
   function syncMotionPreference() {
-    if (reduceMq.matches) {
-      disableMotion();
+    calmDeck = reduceMq.matches;
+    if (calmDeck) {
+      disableParallax();
     } else {
-      enableMotion();
+      enableParallax();
     }
+    if (deckOn) syncDeck();
   }
 
   function onScroll() {
-    if (isMotionOn) requestParallax();
+    if (parallaxOn) requestParallax();
     if (deckOn) queueDeckFrame();
   }
 
@@ -623,7 +597,7 @@
     if (resizeRaf) return;
     resizeRaf = window.requestAnimationFrame(function () {
       resizeRaf = 0;
-      if (isMotionOn) {
+      if (parallaxOn) {
         measureParallax();
         paintParallax();
       }
@@ -633,7 +607,7 @@
 
   /* Re-measure once the webfonts and everything else have settled. */
   function remeasure() {
-    if (isMotionOn) {
+    if (parallaxOn) {
       measureParallax();
       paintParallax();
     }
@@ -652,6 +626,7 @@
     reduceMq.addListener(syncMotionPreference);
   }
 
-  // Respect a saved scroll position on reload as well as motion preferences.
+  // Apply the saved scroll position + motion preference, then start the deck.
   syncMotionPreference();
+  enableDeck();
 })();

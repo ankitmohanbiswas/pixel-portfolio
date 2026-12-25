@@ -874,7 +874,7 @@ main:focus { outline: none; }
 
 /* 7. Project chain -------------------------------------------------------- */
 /* Each project is an index-card "layer" on a chunky pixel chain. In the plain
-   fallback (no JS, reduced motion, print) every card sits in its natural slot,
+   fallback (JavaScript disabled, print) every card sits in its natural slot,
    one below the other, joined by numbered nodes and hand-drawn squiggles. */
 .projects {
   width: 100%;
@@ -964,8 +964,8 @@ main:focus { outline: none; }
   animation: arrow-nudge 1.5s steps(2, end) infinite;
 }
 
-/* Without the script (or with reduced motion) everything is already laid out,
-   so "scroll to unfold" would be misleading. The 01 / 04 readout follows the
+/* Without the script everything is already laid out flat in the chain, so
+   "scroll to unfold" would be misleading. The 01 / 04 readout follows the
    same rule via html.has-deck below. */
 html:not(.has-deck) .projects-hint {
   display: none;
@@ -1690,30 +1690,9 @@ html.has-deck .chain-connector {
     animation: none !important;
   }
 
-  /* Belt and braces: with reduced motion script.js never enables the deck,
-     so every layer simply sits flat in the plain vertical chain. */
-  html.has-deck .project {
-    transform: none !important;
-  }
-
-  html.has-deck .chain-node {
-    opacity: 1 !important;
-    transform: none !important;
-  }
-
-  html.has-deck .chain-connector {
-    opacity: 0.72 !important;
-    transform: none !important;
-  }
-
-  html.has-deck .project > * {
-    opacity: 1 !important;
-    visibility: visible !important;
-  }
-
-  html.has-deck .chain-item.is-stacked {
-    pointer-events: auto;
-  }
+  /* The stack-unfold deck stays on under reduced motion (script.js drives it
+     directly from scroll, with no wobble or catch-up easing); the rules above
+     already stop blink, bobbing, arrow nudges and transitions. */
 }
 
 @media print {
