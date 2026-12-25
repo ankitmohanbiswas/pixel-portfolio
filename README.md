@@ -20,7 +20,7 @@ The pixel-notebook look is back, with the content edits kept and a new stack-unf
 - **Experience first:** Research Intern at Boise State University (Idaho, USA), Jun 2026 – Present, Supervisor Prof. Zhuang, with the QVIB paper and noisy-label-loss bullets. Education follows (college first, then Class 10 / Class 12 school marks); Contact is the third card with the single-word heading **Contact**.
 - **Paper cards:** cream paper-grain background, chunky ink borders, offset shadows, orange accent tabs/icons, dashed and pixel-ruled dividers.
 - **Orbit + stars:** a dashed circle with a dotted inner ring, four pixel stars, and a hand-drawn squiggle chain between numbered nodes. The stars and the ring drift on scroll (vertical/rotation only), and the ring keeps turning.
-- **Project chain as a stack of layers:** at rest project 01 sits at the front, with 02–04 tucked behind it, peeking out to the right and bottom with a slight fan and shrink. As you scroll, the layers peel out one at a time and settle below the previous card into a clean vertical chain: numbered nodes stamp in, squiggles draw, the current card gets the orange shadow and node, and the header readout counts `01 / 04` → `04 / 04`. At rest, settled cards never overlap, only one layer moves at a time, and scrolling back rewinds the stack.
+- **Project chain as a stack of layers:** at rest project 01 sits at the front, with 02–04 fanned out behind it, each layer peeking a little further right and down than the card in front. Scrolling takes the layers out of the pile one at a time and drops them straight down into a clean vertical chain: 02 comes down vertically to join 01, then 03 below 02, then 04 below 03, while the layers still waiting ride along in the pile. Numbered nodes stamp in, squiggles draw, the current card gets the orange shadow and node, and the header readout counts `01 / 04` → `04 / 04`. Only one layer moves at a time, it drops vertically (no sideways arc), settled cards never overlap, and scrolling back rewinds the stack.
 - **Motion:** eased reveal transforms via `requestAnimationFrame`, scroll-linked parallax, orbit ring rotation, capybara reactions, blinking caret, nudging hint arrow.
 
 ## Files
@@ -99,19 +99,19 @@ The HTML is a plain ordered list first. With JavaScript enabled and motion allow
 
 ### Starting stack
 
-- All layer positions come from the real DOM layout (natural slots) and the stack offsets in CSS custom properties on `.project-chain`:
-  - default: `--stack-dx: 8px; --stack-dy: 9px; --stack-rot: 1.6deg;`
-  - ≤ 999px: `5px / 7px / 1.1deg`
-  - ≤ 640px: `5px / 7px / 1deg`
-- Each waiting layer (`02`, `03`, `04`) is translated behind card 01 by `dx × layerIndex` right and `dy × layerIndex` down, with a small alternating rotation and a 1.6%-per-layer shrink. Its card edge, border and shadow peek out; its text, link and node stay hidden (`visibility: hidden`, `opacity: 0`, no pointer events, removed from the tab order and accessibility tree).
+- All layer positions come from the real DOM layout (natural slots) plus three CSS custom properties on `.project-chain`, which `script.js` reads so the CSS breakpoints stay in charge of the pile size:
+  - default: `--stack-dx: 12px; --stack-dy: 14px; --stack-rot: 1.8deg;`
+  - ≤ 999px: `6px / 10px / 1.3deg`
+  - ≤ 640px: `3px / 10px / 1deg`
+- Every waiting layer (`02`, `03`, `04`) is bottom- and right-aligned behind the card in front of it: it peeks `dx` further to the right and `dy` further down than that card, with a small alternating rotation (the fan) and a 1.6%-per-layer shrink (`STACK_SHRINK`). The cascade of right and bottom edges is what makes the pile readable, and the offsets are sized to stay inside `.orbit`'s clipped padding at every width. Waiting layers show only their paper, border and shadow: their text, link and node stay hidden (`visibility: hidden`, `opacity: 0`, no pointer events, removed from the tab order and accessibility tree).
 - Card 01 stays fixed at the front of the stack (z-index 30); waiting layers sit behind it in order (`10 − index`).
 
 ### Unfold, one layer at a time
 
-- Progress `p` runs 0 → 1. Each waiting layer gets its own window inside the middle 86% of that range: a short lead-in, then three phases separated by short "settle" beats, then a tail hold. Constants near the top of section 3 in `script.js`: `STEP_LEAD = 0.08`, `STEP_TAIL = 0.06`, `STEP_DUTY = 0.72`.
-- A moving layer is eased with `easeInOutCubic`, arcs a little to the right (14px on wide screens, 9px under 1000px), drops into its natural slot and straightens with a 1.2° landing wobble. Only one layer is ever in motion; later layers remain hidden in the stack until their own window starts.
-- A moving layer slides **behind** already-settled cards and above the still-waiting stack. The text is already printed on the card and fades in at the start of the move (it slides out from under the card above), so no large blank card peeks out. That's deliberate: a covered layer shows only the exposed part of its paper and copy while it emerges.
-- When a layer's top clears the card above, it becomes `.is-current`: its node is fully stamped in (the node starts appearing just before the handover), its card gets the orange offset shadow, its node turns orange, and the header readout advances (`01 / 04` → `04 / 04`). The connector squiggle for the layer below draws in as that layer lands.
+- Progress `p` runs 0 → 1. Each waiting layer gets its own window inside the middle 86% of that range: a short lead-in (`STEP_LEAD = 0.08`), then one window per layer (72% moving, 28% settle beat, `STEP_DUTY = 0.72`), then a tail hold (`STEP_TAIL = 0.06`).
+- A moving layer is eased with `easeInOutCubic` and drops vertically with monotonic downward travel. Its right and bottom tuck offsets shrink monotonically to zero, so the only sideways movement is the few pixels needed to un-tuck from behind the layer above and line up flush with it — no sideways arc, no outward bulge, no overshoot. Its shrink and stack rotation return to none, and it lands with a 1.2° wobble (`LANDING_WOBBLE`) exactly on its natural layout slot. Only one layer is ever in motion; the layers still in the pile ride along behind it, so `02` drops out below `01` with `03`–`04` still stacked behind, then `03` drops out with `04` behind, then `04` drops last.
+- The dropping layer slides **behind** already-settled cards and above the still-waiting stack. Its copy is already printed on the card and fades in over the first third of the move, so it emerges from under the card above (no blank card) rather than popping in after landing.
+- The layer's node stamps in just before the handover. Once its top edge has cleared the card above (and at 86% of its drop at the earliest), it becomes `.is-current`: its node turns orange, its card gets the orange offset shadow, and the header readout advances (`01 / 04` → `04 / 04`). The squiggle connector for the layer below draws in as that layer lands.
 - Fully landed layers have identity transforms and sit in their natural layout slots with the CSS `--chain-gap` between them (16px default, 14px ≤ 999px). They never overlap each other. Scrolling back up runs the sequence in reverse and the cards tuck behind 01 again.
 - Scroll progress is smoothed with a `requestAnimationFrame` follow (it catches up in a fraction of a second), so big jumps such as PageDown, Home/End or a quick wheel flick still play as an unfold. The page snaps to exact progress when the difference is negligible.
 

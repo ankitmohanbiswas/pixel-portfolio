@@ -8,11 +8,14 @@
    2. Parallax: the pixel stars and the orbit ring drift while scrolling.
       All transforms are vertical (or rotation), so they never cause sideways
       scrolling.
-   3. Stack-unfold project chain: the projects start as a stack of index-card
-      layers, project 01 at the front and the others peeking out behind it.
-      As the page scrolls, the waiting layers peel out one at a time, swing
-      down and settle into a vertical chain (numbered nodes + squiggles).
-      Only one layer moves at a time and settled layers never overlap.
+   3. Stack-unfold project chain: the projects start as a pile of index-card
+      layers, project 01 at the front and the rest stacked behind it. As the
+      page scrolls the pile peels off from the front, one layer per step:
+      02 slides straight down out of the stack and locks into the slot below
+      01 while 03-04 ride along stacked behind it; then 03 drops out below
+      02 with 04 tucked behind; then 04 drops into the last slot. Every move
+      is a vertical drop, only one layer leaves the stack at a time, and
+      settled cards never overlap.
 
       Two deck modes, chosen from the viewport:
       - pin   (desktops ≥ 1000 × 880 px, or tall tablets where the compact
@@ -210,7 +213,7 @@
   var STEP_LEAD = 0.08;       // progress share before the first layer moves
   var STEP_TAIL = 0.06;       // progress share held after the last layer lands
   var STEP_DUTY = 0.72;       // share of each phase spent moving (rest = settle beat)
-  var STACK_SHRINK = 0.016;   // each further-back layer is 1.6% smaller
+  var STACK_SHRINK = 0.016;   // each layer further back in the pile is 1.6% smaller
   var LANDING_WOBBLE = 1.2;   // degrees of settle wobble as a layer lands
 
   var reduceMq = reduceMotion;
@@ -226,6 +229,8 @@
   var deckLastTs = 0;
   var deckActive = -1;
   var deckCounter = '';
+  var stackDx = 12;           // px each stacked layer peeks out to the right (read from CSS)
+  var stackDy = 14;           // px each stacked layer peeks out at the bottom (read from CSS)
 
   var ITEM_PROPS = [
     '--tx', '--ty', '--rot', '--scale',
@@ -271,11 +276,12 @@
     }
 
     var chainStyle = window.getComputedStyle(chain);
-    var stackDx = parseFloat(chainStyle.getPropertyValue('--stack-dx')) || 8;
-    var stackDy = parseFloat(chainStyle.getPropertyValue('--stack-dy')) || 9;
+    stackDx = parseFloat(chainStyle.getPropertyValue('--stack-dx'));
+    stackDy = parseFloat(chainStyle.getPropertyValue('--stack-dy'));
+    if (!(stackDx >= 0)) stackDx = 12;
+    if (!(stackDy >= 0)) stackDy = 14;
     var stackRot = parseFloat(chainStyle.getPropertyValue('--stack-rot'));
-    if (isNaN(stackRot)) stackRot = 1.6;
-    var arcX = (window.innerWidth || root.clientWidth) < PIN_MIN_W ? 9 : 14;
+    if (isNaN(stackRot)) stackRot = 1.8;
 
     var measured = [];
     for (var i = 0; i < items.length; i++) {
@@ -295,33 +301,31 @@
         connector: item.querySelector('.chain-connector'),
         left: left,
         top: top,
+        right: left + width,
+        bottom: top + height,
         width: width,
-        height: height,
-        cx: left + width / 2,
-        cy: top + height / 2
+        height: height
       });
     }
 
-    var base = measured[0];
     var rotPattern = [1, -0.8, 1.25, -1.05, 1.15];
 
     for (var k = 1; k < measured.length; k++) {
       var g = measured[k];
-      g.tx0 = base.cx + stackDx * k - g.cx;               // tucked behind card 01, peeking right
-      g.ty0 = base.cy + stackDy * k - g.cy;               // ...and down
+      var prev = measured[k - 1];
+
       g.rot0 = stackRot * rotPattern[(k - 1) % rotPattern.length];
       g.scale0 = 1 - STACK_SHRINK * k;
-      g.arc = arcX;
 
-      // When does this layer's top edge clear the card above it? Until then it
-      // is sliding underneath that settled card. The moment it clears is when
-      // the highlight, node and counter hand over to this layer. The node starts
-      // stamping in just before that, so it is always visible when highlighted.
-      var stackTop = (base.cy + stackDy * k) - g.height / 2;
-      var prev = measured[k - 1];
-      var prevBottom = prev.top + prev.height;
-      var travel = g.top - stackTop;
-      var clearFrac = travel > 1 ? (prevBottom - stackTop) / travel : 0.5;
+      // When does this layer's scaled top edge finally clear the settled card
+      // above it? Until then it is sliding out from underneath that card. That
+      // moment times the node stamp, the highlight handover and the readout:
+      // the node fades in over [switchRaw - 0.24, switchRaw], so the orange
+      // node is always visible by the time the layer is marked current.
+      var shrink = 1 - g.scale0;
+      var gapY = g.top - prev.bottom;
+      var span = g.height + gapY - stackDy - g.height * shrink;
+      var clearFrac = span > 1 ? 1 - gapY / span : 0.5;
       g.clearRaw = rawForEase(clamp(clearFrac, 0.05, 0.985));
       g.switchRaw = Math.max(g.clearRaw, 0.86);
       g.nodeFrom = g.switchRaw - 0.24;
@@ -388,7 +392,7 @@
     if (!geo || !items.length) return;
 
     var n = items.length;
-    var raws = [1]; // layer 01 never unfolds
+    var raws = [1]; // layer 01 is the front card and never unfolds
 
     for (var k = 1; k < n; k++) {
       var win = stepWindow(k);
@@ -396,21 +400,24 @@
     }
 
     var activeIndex = 0;
+    var rx = 0; // right-edge offset (px) of the card being processed, from its natural edge
+    var ry = 0; // bottom-edge offset (px) of the card being processed, from its natural edge
 
     for (var i = 0; i < n; i++) {
       var item = items[i];
       var g = geo[i];
       var raw = raws[i];
       var nextRaw = i + 1 < n ? raws[i + 1] : 0;
-
       var nextGeo = i + 1 < n ? geo[i + 1] : null;
 
       // Connector i belongs to the layer below: it draws in as that layer
-      // emerges from under its predecessor and lands in its slot.
+      // comes out of the stack and lands in its slot.
       var conn = nextGeo ? smoothstep(Math.min(0.9, nextGeo.clearRaw + 0.02), 0.99, nextRaw) : 0;
       item.style.setProperty('--conn', conn.toFixed(3));
 
       if (i === 0) {
+        rx = 0;
+        ry = 0;
         item.style.setProperty('--tx', '0px');
         item.style.setProperty('--ty', '0px');
         item.style.setProperty('--rot', '0deg');
@@ -422,31 +429,38 @@
         item.classList.remove('is-stacked');
       } else {
         var e = easeInOutCubic(raw);
+        var prev = geo[i - 1];
 
-        // Arc gently to the right as the layer leaves the stack, then drop
-        // vertically into its slot and straighten out with a small wobble.
-        var tx = g.tx0 * (1 - e) + g.arc * Math.sin(Math.PI * e);
-        var ty = g.ty0 * (1 - e);
-        var rot = g.rot0 * (1 - e) + LANDING_WOBBLE * Math.sin(Math.PI * 2 * e) * (1 - e);
+        // The waiting pile trails the front layer. If this card is waiting
+        // (raw = 0) it tucks (stackDx, stackDy) behind the scaled bottom-right
+        // corner of the card in front of it, riding along when that card
+        // drops. Once it is this card's turn, its offsets shrink to zero:
+        // it slides straight down and lands on its natural slot, while the
+        // cards behind it keep trailing in the stack. tx/ty compensate the
+        // scale around the centre so the visible bottom/right edges follow
+        // rx/ry exactly.
+        var baseRx = rx + (prev.right - g.right) + stackDx;
+        var baseRy = ry + (prev.bottom - g.bottom) + stackDy;
+        rx = baseRx * (1 - e);
+        ry = baseRy * (1 - e);
+
         var scale = g.scale0 + (1 - g.scale0) * e;
+        var tx = (g.width / 2) * (1 - scale) + rx;
+        var ty = (g.height / 2) * (1 - scale) + ry;
+        var rot = g.rot0 * (1 - e) + LANDING_WOBBLE * Math.sin(Math.PI * 2 * e) * (1 - e);
 
         // The text is already printed on the card and slides out with it from
         // under the layer above (that layer occludes the covered part). It
-        // fades in right at the start of the move, never leaving a big blank
-        // card peeking out of the stack.
+        // fades in right at the start of the drop, so no large blank card
+        // shows while the layer is emerging.
         var content = smoothstep(0.04, 0.32, raw);
         var node = smoothstep(g.nodeFrom, g.switchRaw, raw);
         var stacked = raw <= 0;
 
-        // Z-order: card 01 stays in front of the waiting stack; settled cards
-        // sit in the middle; a moving layer slides *behind* settled cards and
-        // tucks in above the ones still waiting.
-        var layerZ = 10;
-        if (stacked) {
-          layerZ = 10 - i;
-        } else if (raw >= 1) {
-          layerZ = 20;
-        }
+        // Z-order: settled cards sit on top (card 01 highest), the layer that
+        // is dropping stays above the layers still tucked behind it, and the
+        // whole waiting pile stays behind every settled card.
+        var layerZ = raw >= 1 ? 20 : 10 - i;
 
         item.style.setProperty('--tx', tx.toFixed(2) + 'px');
         item.style.setProperty('--ty', ty.toFixed(2) + 'px');

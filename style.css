@@ -1046,11 +1046,12 @@ html.has-deck .projects-count {
 
 .project-chain {
   --chain-gap: 16px;
-  /* Stack look: how far each waiting layer peeks out from behind card 01.
-     script.js reads these three values so CSS breakpoints stay in charge. */
-  --stack-dx: 8px;
-  --stack-dy: 9px;
-  --stack-rot: 1.6deg;
+  /* Stack look: how far each waiting layer peeks out past the card in front
+     of it (right and bottom). script.js reads these three values so the CSS
+     breakpoints stay in charge of the stack size. */
+  --stack-dx: 12px;
+  --stack-dy: 14px;
+  --stack-rot: 1.8deg;
   position: relative;
   z-index: 2;
   display: flex;
@@ -1307,9 +1308,9 @@ html.has-deck .projects-count {
 
   .project-chain {
     --chain-gap: 14px;
-    --stack-dx: 5px;
-    --stack-dy: 7px;
-    --stack-rot: 1.1deg;
+    --stack-dx: 6px;
+    --stack-dy: 10px;
+    --stack-rot: 1.3deg;
   }
 
   .projects-status {
@@ -1450,8 +1451,8 @@ html.has-deck .projects-count {
 
   .project-chain {
     --chain-gap: 14px;
-    --stack-dx: 5px;
-    --stack-dy: 7px;
+    --stack-dx: 3px;
+    --stack-dy: 10px;
     --stack-rot: 1deg;
   }
 
