@@ -4,15 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ankit Mohan Biswas — Magnum Opus</title>
-  <meta name="description" content="Ankit Mohan Biswas — AI-ML student and research intern at Boise State University. Magnum Opus: a classic notebook portfolio of quantum ML and multi-agent projects.">
+  <meta name="description" content="Ankit Mohan Biswas — AI-ML student and research intern at Boise State University. A pixel-notebook portfolio of quantum ML and multi-agent projects.">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#E8DCC4">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23E8DCC4'/%3E%3Crect x='3' y='5' width='9' height='8' fill='%239A6B45'/%3E%3Crect x='11' y='8' width='3' height='4' fill='%23C9986B'/%3E%3Crect x='8' y='2' width='4' height='3' fill='%23E8892B'/%3E%3Crect x='4' y='3' width='2' height='3' fill='%238A5936'/%3E%3Crect x='6' y='7' width='2' height='2' fill='%232B2118'/%3E%3C/svg%3E">
 
-  <!-- Local typefaces in assets/fonts/: Libre Caslon Display (headlines),
-       Source Serif 4 (text), IBM Plex Mono (labels). All roman — no italics.
-       Fallback stacks live in style.css. They are loaded by @font-face in the
-       stylesheet (no preload hints), so opening this file directly is clean too. -->
+  <!-- Local typefaces in assets/fonts/: Doto (display), Newsreader (text),
+       DM Mono (labels). Fallback stacks and @font-face rules live in style.css;
+       no preload hints, so opening this file directly is clean too. -->
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -111,14 +110,15 @@
 
     <!-- EDIT: your name / title / tagline -->
     <div class="title-block">
-      <h1 class="site-title"><span class="title-word">Ankit&rsquo;s</span> <span class="title-word">Magnum Opus</span></h1>
-      <p class="tagline">projects built.</p>
+      <h1 class="site-title"><span class="title-word">Ankit&rsquo;s</span> <span class="title-word title-word--pair">Magnum Opus</span></h1>
+      <p class="tagline"><span class="tagline-text">projects built.</span><span class="tagline-caret" aria-hidden="true">_</span></p>
     </div>
 
     <!-- EDIT: replace assets/cv.pdf with your latest CV, keeping the same filename. -->
     <a class="cv-button" href="assets/cv.pdf" download="Ankit_Mohan_Biswas_CV.pdf">
       <svg class="cv-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
-        <path d="M10 2.5v11m0 0-4-4m4 4 4-4M4 17.5h12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M8 2h4v7h3v3h-2v2h-2v2h-2v-2H7v-2H5V9h3z" fill="currentColor"/>
+        <path d="M3 17h14v2H3z" fill="currentColor"/>
       </svg>
       <span>Download CV</span>
     </a>
@@ -147,13 +147,12 @@
         <h3 class="exp-role">Research Intern</h3>
         <p class="exp-org">Boise State University<br>Idaho, USA</p>
         <p class="exp-meta">
-          <span class="nowrap">Jun 2026 — Present</span>
-          <span class="exp-sep" aria-hidden="true">·</span>
-          <span class="nowrap">Supervisor: Prof. Zhuang</span>
+          <span class="nowrap">Jun 2026 &mdash; Present</span>
+          <span class="exp-sep">Supervisor: Prof.&nbsp;Zhuang</span>
         </p>
         <ul class="exp-points">
           <li>Co-authoring a paper on <strong>QVIB</strong> (Quantum Variational Information Bottleneck) for EEG motor-imagery classification: an EEGNet + 4-qubit variational circuit, evaluated leave-one-subject-out on BCIC-IV-2a, targeting AAAI.</li>
-          <li>Designed an uncertainty-weighted noisy-label loss and produced the paper’s five-stage architecture figure.</li>
+          <li>Designed an uncertainty-weighted noisy-label loss and produced the paper&rsquo;s five-stage architecture figure.</li>
         </ul>
       </section>
 
@@ -187,8 +186,8 @@
             <!-- EDIT: add your school's name as <p class="edu-name">…</p> above the marks
                  if you want it shown. Board and percentages supplied for Class 10 and Class 12. -->
             <ul class="marks-list" aria-label="School marks">
-              <li><span class="marks-label">Class 10 · ICSE</span><span class="marks-value">95.6%</span></li>
-              <li><span class="marks-label">Class 12 · ISC</span><span class="marks-value">85.5%</span></li>
+              <li><span class="marks-label">Class 10 <span class="marks-dot" aria-hidden="true">&middot;</span> ICSE</span><span class="marks-value">95.6%</span></li>
+              <li><span class="marks-label">Class 12 <span class="marks-dot" aria-hidden="true">&middot;</span> ISC</span><span class="marks-value">85.5%</span></li>
             </ul>
           </li>
         </ol>
@@ -219,13 +218,14 @@
     </aside>
 
     <!--
-      PROJECT CHAIN — the big circle from the template.
-      Desktop with motion, or a tall phone/tablet: a sticky, scroll-driven deck. At
-      the start only project 01 is visible; each next project rises from behind the
-      previous one, which stays in place, and exactly one item is highlighted.
-      Short or tiny screens, no JavaScript, or reduced motion: the same chain lays
-      out as a plain list with every project visible.
-      All four projects stay in the DOM once, so content is readable in every mode.
+      PROJECT CHAIN — the big circle from the template, now a stack of layers.
+      At rest (and without JavaScript / with reduced motion) all four projects
+      are plain index cards in a vertical chain.
+      With motion: project 01 is the front layer of a stack. As you scroll, the
+      layers underneath peel out one at a time, slide behind the chain and
+      settle below the previous card to build the vertical chain. At rest the
+      settled cards never overlap. script.js drives the deck; CSS fallback works
+      without it.
     -->
     <section class="projects" id="projects" aria-labelledby="projects-heading">
       <div class="projects-runway" id="projects-runway">
@@ -236,18 +236,24 @@
             <div class="projects-bar">
               <h2 class="projects-heading" id="projects-heading">Project chain</h2>
               <div class="projects-status" aria-hidden="true">
-                <p class="projects-hint"><span class="hint-text">scroll to read</span> <span class="hint-arrow" aria-hidden="true">↓</span></p>
+                <p class="projects-hint"><span class="hint-text">scroll to unfold</span> <span class="hint-arrow">↓</span></p>
                 <p class="projects-count"><span id="project-current">01</span><span class="count-sep">/</span><span id="project-total">04</span></p>
               </div>
             </div>
 
-            <div class="project-stage" id="project-stage">
+            <!-- decorative pixel stars (hidden on small screens and in compact deck) -->
+            <svg class="pixel-star star-a" viewBox="0 0 12 12" data-parallax="1.9" aria-hidden="true" focusable="false"><path d="M5 0h2v4h4v2H7v4H5V6H1V4h4z" fill="currentColor"/></svg>
+            <svg class="pixel-star star-b" viewBox="0 0 12 12" data-parallax="-1.6" aria-hidden="true" focusable="false"><path d="M5 1h2v3h3v2H7v3H5V6H2V4h3z" fill="currentColor"/></svg>
+            <svg class="pixel-star star-c" viewBox="0 0 12 12" data-parallax="1.3" aria-hidden="true" focusable="false"><path d="M5 0h2v4h4v2H7v4H5V6H1V4h4z" fill="currentColor"/></svg>
+            <svg class="pixel-star star-d" viewBox="0 0 12 12" data-parallax="-2.0" aria-hidden="true" focusable="false"><path d="M5 1h2v3h3v2H7v3H5V6H2V4h3z" fill="currentColor"/></svg>
 
+            <div class="project-stage" id="project-stage">
               <!--
-                EDIT: project entries below. Each <li class="chain-item"> is one project.
-                Desktop with motion, or a tall phone/tablet: the chain is a pinned, scroll-driven
-                sequence. Short or tiny screens, without JavaScript, or with reduced motion it is
-                a plain list. Every item except the last carries a .chain-connector SVG.
+                EDIT: project entries below. Each <li class="chain-item"> is one layer / card.
+                Desktop with motion or a tall phone/tablet: script.js turns the list into a
+                pinned stack-unfolding deck. Other sizes, no JavaScript or reduced motion: a
+                plain vertical chain of cards. Every item except the last carries a
+                .chain-connector SVG.
               -->
               <ol class="project-chain">
                 <li class="chain-item">
@@ -275,11 +281,12 @@
                   <article class="project">
                     <div class="project-top">
                       <h3 class="project-title">Tuition Agent</h3>
+                      <!-- EDIT: point this at the project's repo or live demo when public. -->
                       <a class="project-link" href="https://github.com/ankitmohanbiswas" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
                     </div>
                     <p class="project-desc">Five-agent pipeline turning chapter photos into notes, practice sheets, tests and graded feedback, sent via Google Classroom.</p>
                     <ul class="tag-list" aria-label="Focus and stack">
-                      <li class="tag-focus">agents · edtech</li>
+                      <li class="tag-focus">agents &middot; edtech</li>
                       <li>Google ADK</li>
                       <li>LiteLLM</li>
                       <li>Streamlit</li>
@@ -297,7 +304,7 @@
                     </div>
                     <p class="project-desc">Planner, three parallel researchers, fact-checker, analyst and writer turn any company query into a structured report.</p>
                     <ul class="tag-list" aria-label="Focus and stack">
-                      <li class="tag-focus">agents · research</li>
+                      <li class="tag-focus">agents &middot; research</li>
                       <li>Google ADK</li>
                       <li>Cloud Run</li>
                       <li>Docker</li>
@@ -314,7 +321,7 @@
                     </div>
                     <p class="project-desc">FAISS + LLaMA 3.1 RAG that flags corruption in scheme data and asks clarifying questions when evidence is weak.</p>
                     <ul class="tag-list" aria-label="Focus and stack">
-                      <li class="tag-focus">rag · public data</li>
+                      <li class="tag-focus">rag &middot; public data</li>
                       <li>FAISS</li>
                       <li>LLaMA 3.1</li>
                       <li>AWS</li>

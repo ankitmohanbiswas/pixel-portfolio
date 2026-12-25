@@ -1,44 +1,47 @@
 # Ankit Mohan Biswas — Ankit's Magnum Opus
 
-An editorial notebook portfolio with a pixel soul: a capybara mascot at top-left, **Ankit's Magnum Opus / projects built.** in classic serif type, a quiet **Download CV** link, an **Experience → Education → Contact** column, and a connected **Project chain** where each project rises out from behind the one before it.
+A cutesy pixel-notebook portfolio: a pixel capybara mascot at top-left, **ANKIT'S MAGNUM OPUS / projects built._** in a dot-matrix face, a filled, chunky **Download CV** button, an **Experience → Education → Contact** column of shadowed paper cards, and a **Project chain** that starts as a stack of index-card layers and unfolds into a vertical chain as you scroll.
 
 No frameworks, no build step, no npm. Plain HTML, CSS and vanilla JavaScript — it runs on any static host, including GitHub Pages.
 
 **Live site:** <https://ankitmohanbiswas.github.io/pixel-portfolio/>  
 **Repository:** <https://github.com/ankitmohanbiswas/pixel-portfolio>
 
-## What changed in this version
+## What's in this version
 
-- **Masthead:** _Ankit's Magnum Opus_ (title case, Libre Caslon Display).
-- **Typography:** three classic roles, all roman — no bold-italic display pairing:
-  - **Libre Caslon Display 400** — masthead, panel titles, project titles.
-  - **Source Serif 4 (variable 200–900)** — body copy, descriptions, names, links, footer.
-  - **IBM Plex Mono 400/500** — labels, dates, numbers, tags, the CV link.
-- **Download CV:** a thin ruled text link with an arrow icon, not a filled button or shadowed box.
-- **Experience first:** Research Intern at Boise State University (Idaho, USA), Jun 2026 – Present, Supervisor Prof. Zhuang, with the QVIB paper and noisy-label-loss work described above Education.
-- **Education:** college first (Dr. Sudhir Chandra Sur Institute of Technology, B.Tech CSE (AI-ML), Kolkata, Graduating 2027, CGPA 8.1 / 10), then school marks (Class 10 · ICSE 95.6%, Class 12 · ISC 85.5%).
-- **Contact:** heading is the single word _Contact_; no location line.
-- **Project chain:** initially only project 01 is visible; project 02 clears from behind project 01 as you scroll, then 03 from behind 02, then 04 from behind 03. Once a project has cleared the previous one it stays visible, the items never overlap at rest, and exactly one item carries the accent highlight. The numbered nodes and hand-drawn connectors remain; there is no card box or shadow.
-- **Editorial surfaces:** hairline top rules on side panels, flat warm paper with a subtle inline-SVG grain, no card boxes or drop shadows.
+The pixel-notebook look is back, with the content edits kept and a new stack-unfold project chain:
+
+- **Masthead:** uppercase Doto dot-matrix **ANKIT'S MAGNUM OPUS**, italic Newsreader tagline `projects built.` with a blinking pixel caret, orange square marker, and a filled ink **Download CV** button with a pixel download icon and orange offset shadow.
+- **Typography:** three local faces, each with one job:
+  - **Doto** — dot-matrix display: masthead, panel titles, project titles.
+  - **Newsreader** (roman + italic) — body copy, roles, descriptions, notes, tagline.
+  - **DM Mono** (400/500) — labels, dates, buttons, tags, counters, footer.
+- **Capybara:** inline pixel-art SVG; slow idle blink, happy eyes/ears/orange/hoof wiggle on hover and keyboard focus, plus a replayable happy burst on click/tap/Enter/Space.
+- **Experience first:** Research Intern at Boise State University (Idaho, USA), Jun 2026 – Present, Supervisor Prof. Zhuang, with the QVIB paper and noisy-label-loss bullets. Education follows (college first, then Class 10 / Class 12 school marks); Contact is the third card with the single-word heading **Contact**.
+- **Paper cards:** cream paper-grain background, chunky ink borders, offset shadows, orange accent tabs/icons, dashed and pixel-ruled dividers.
+- **Orbit + stars:** a dashed circle with a dotted inner ring, four pixel stars, and a hand-drawn squiggle chain between numbered nodes. The stars and the ring drift on scroll (vertical/rotation only), and the ring keeps turning.
+- **Project chain as a stack of layers:** at rest project 01 sits at the front, with 02–04 tucked behind it, peeking out to the right and bottom with a slight fan and shrink. As you scroll, the layers peel out one at a time and settle below the previous card into a clean vertical chain: numbered nodes stamp in, squiggles draw, the current card gets the orange shadow and node, and the header readout counts `01 / 04` → `04 / 04`. At rest, settled cards never overlap, only one layer moves at a time, and scrolling back rewinds the stack.
+- **Motion:** eased reveal transforms via `requestAnimationFrame`, scroll-linked parallax, orbit ring rotation, capybara reactions, blinking caret, nudging hint arrow.
 
 ## Files
 
 ```text
 pixel-portfolio/
 ├── index.html                  All page content (edit text here)
-├── style.css                   Design tokens, layout, type, project chain, responsive rules
-├── script.js                   Capybara reaction + pinned project-chain controller
+├── style.css                   Design tokens, layout, type, project chain, responsive rules, deck CSS
+├── script.js                   Capybara burst + parallax + stack-unfold deck controller
 ├── README.md                   This file
 └── assets/
     ├── cv.pdf                  Download CV target (replace with your latest PDF)
     └── fonts/
-        ├── libre-caslon-display-400.woff2   Display: Libre Caslon Display 400
-        ├── source-serif-4-var.woff2         Text: Source Serif 4 variable (200–900)
-        ├── ibm-plex-mono-400.woff2          Labels: IBM Plex Mono regular
-        ├── ibm-plex-mono-500.woff2          Labels: IBM Plex Mono medium
-        ├── OFL-LibreCaslonDisplay.txt       Licence (SIL OFL 1.1)
-        ├── OFL-SourceSerif4.txt             Licence (SIL OFL 1.1)
-        └── OFL-IBMPlexMono.txt              Licence (SIL OFL 1.1)
+        ├── doto.woff2                  Display: Doto (variable weight)
+        ├── newsreader-regular.woff2    Text: Newsreader roman (variable weight)
+        ├── newsreader-italic.woff2     Text: Newsreader italic (variable weight)
+        ├── dm-mono-400.woff2           Labels: DM Mono regular
+        ├── dm-mono-500.woff2           Labels: DM Mono medium
+        ├── OFL-Doto.txt                Licence (SIL OFL 1.1)
+        ├── OFL-Newsreader.txt          Licence (SIL OFL 1.1)
+        └── OFL-DMMono.txt              Licence (SIL OFL 1.1)
 ```
 
 ## Edit your content
@@ -47,14 +50,14 @@ All text lives in `index.html`; comments beginning with `EDIT:` mark the spots.
 
 ### Header, CV and footer
 
-- **Masthead / tagline:** in `<header class="site-header">`, edit `.site-title` and `.tagline`.
+- **Masthead / tagline:** in `<header class="site-header">`, edit `.site-title` (`Ankit&rsquo;s` + `Magnum Opus`) and `.tagline`. The uppercase look comes from CSS (`text-transform: uppercase`), so the name stays readable to screen readers.
 - **Download CV:** replace `assets/cv.pdf`, keeping the filename and path. The link uses:
   ```html
   <a class="cv-button" href="assets/cv.pdf" download="Ankit_Mohan_Biswas_CV.pdf">
   ```
   If you rename the file, update both `href` and `download`.
 - **Page title / description:** in `<head>`, edit `<title>` and `<meta name="description">`.
-- **Footer:** edit `.footer-note`, `.footer-also`, and the year.
+- **Footer:** edit `.footer-note` and `.footer-also`.
 
 ### Side column
 
@@ -68,13 +71,14 @@ Each project is one `<li class="chain-item">` inside `<ol class="project-chain">
 
 1. Update the number in `.chain-node` (`01`–`04`).
 2. Update `.project-title`, the `.project-link` URL (or remove the link), `.project-desc` and the `.tag-list` items.
-3. To **add** a project, copy an existing `<li class="chain-item">…</li>` block together with its `.chain-connector` SVG and paste it before the last item. The old last item now has a next item, so give it the same connector line right after its `.chain-node`:
+3. To **add** a project, copy an existing `<li class="chain-item">…</li>` block together with its `.chain-connector` SVG and paste it before the last item. The old last item now has a next item, so give it the same connector line right after its `.chain-node` span:
    ```html
    <svg class="chain-connector" viewBox="0 0 8 40" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M4 0 L1 5 L7 10 L1 15 L7 20 L1 25 L7 30 L1 35 L4 40" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
    ```
-   To **remove** one, delete its whole `<li>` block; if it was the last item, remove the `.chain-connector` SVG from the new last item. Update the static `#project-total` text as well — `script.js` rewrites it at runtime and counts the items itself, so the active highlight, stacking order, connectors and runway adapt automatically. Renumber `.chain-node` afterwards.
+   To **remove** one, delete its whole `<li>` block; if it was the last item, remove the `.chain-connector` SVG from the new last item. Update the initial `#project-total` text as well — `script.js` rewrites it at runtime, counts the items itself and spreads the unfold windows across however many layers there are. Renumber `.chain-node` afterwards.
+4. The deck is tuned for four projects inside the circle. With more (or longer) cards, check that the fully unfolded chain still fits inside `.orbit` at desktop sizes (the circle is square); adjust the `.orbit` padding or tighten copy/card spacing if needed.
 
-Keep each description around 110–125 characters so it stays at two lines in the desktop circle and one or two lines in the compact deck.
+Keep each description around 110–125 characters so it stays at two lines in the desktop circle and at a readable length in the compact panel.
 
 Project-link notes:
 
@@ -84,29 +88,49 @@ Project-link notes:
 
 ### Colours, fonts and grain
 
-- **Colours:** edit the custom properties in `:root` at the top of `style.css` (`--paper`, `--ink`, `--ink-soft`, `--muted`, `--accent`, `--accent-deep`, `--focus`, etc.). `--accent` is for shapes and the active node; `--accent-deep` passes AA contrast for small text; `--focus` is the 2px keyboard outline.
-- **Fonts:** local files in `assets/fonts/`. The three roles are `--font-display`, `--font-body` and `--font-mono` in `:root`. If a file fails to load, fallback stacks (Iowan Old Style / Palatino / Georgia for display, Source Serif 4 / Georgia / Times New Roman for text, IBM Plex Mono / Consolas for labels) keep the page readable. If you swap a family, update its `@font-face` rules in `style.css` and the matching token in `:root`.
+- **Colours:** edit the custom properties in `:root` at the top of `style.css` (`--paper`, `--paper-light`, `--ink`, `--ink-soft`, `--muted`, `--accent`, `--accent-deep`, `--gold`, `--moss`, `--focus`). `--accent` is for shapes, the active node, the current-card shadow and highlights; `--accent-deep` keeps small text AA-readable; `--focus` is the 3px keyboard outline.
+- **Fonts:** local files in `assets/fonts/`. The three roles are `--font-display`, `--font-body` and `--font-mono` in `:root`. If a file fails to load, fallback stacks (Lucida Console / Courier New for display, Georgia / Times New Roman for text, Lucida Console / Courier New for labels) keep the page readable. If you swap a family, update its `@font-face` rules in `style.css` and the matching token in `:root`.
 - **Film grain:** inline `<svg class="grain">` in `index.html`; adjust opacity in `.grain` in `style.css`.
-- **Capybara:** inline SVG inside `<button class="pet">` in `index.html`; poses and colours are in the `Capybara pet` section of `style.css`. `script.js` adds a replayable `.is-happy` burst on click/tap/Enter/Space. Hover and focus-visible poses are pure CSS.
+- **Capybara:** inline SVG inside `<button class="pet">` in `index.html`; poses, blink timing and colours live in the header section of `style.css`. `script.js` adds a replayable `.is-happy` burst on click/tap/Enter/Space. Hover and focus-visible poses are pure CSS.
 
 ## How the project chain behaves
 
-The HTML is a plain ordered list first. `script.js` progressively enhances it into a pinned sequence only when all of these are true:
+The HTML is a plain ordered list first. With JavaScript enabled and motion allowed, `script.js` adds `html.has-deck` plus one mode class. Without it, every project is a flat card in the vertical chain with visible nodes and connectors.
 
-- the viewport is a desktop window at least **1000 × 600 px**, or a tall phone/tablet **360–999 px wide and at least 780 px tall**; and
-- the visitor has **not** asked for reduced motion.
+### Starting stack
 
-Mode details:
+- All layer positions come from the real DOM layout (natural slots) and the stack offsets in CSS custom properties on `.project-chain`:
+  - default: `--stack-dx: 8px; --stack-dy: 9px; --stack-rot: 1.6deg;`
+  - ≤ 999px: `5px / 7px / 1.1deg`
+  - ≤ 640px: `5px / 7px / 1deg`
+- Each waiting layer (`02`, `03`, `04`) is translated behind card 01 by `dx × layerIndex` right and `dy × layerIndex` down, with a small alternating rotation and a 1.6%-per-layer shrink. Its card edge, border and shadow peek out; its text, link and node stay hidden (`visibility: hidden`, `opacity: 0`, no pointer events, removed from the tab order and accessibility tree).
+- Card 01 stays fixed at the front of the stack (z-index 30); waiting layers sit behind it in order (`10 − index`).
 
-- **Pinned deck (enhanced):** only project 01 is visible at the start. `script.js` gives `#projects-runway` a tall scroll distance and pins `#projects-pin` with `position: sticky`. As you scroll, the next project starts about 28 px tucked behind the previous item (lower z-index, scaled to 94%, fading in), then moves down into its natural slot. It becomes the single accent-highlighted item at the moment it has fully cleared the previous one. Past projects stay fully readable, recede slightly in colour, and never move again. At the end the pinned card releases and normal scrolling resumes to the footer.
-- **Desktop deck:** a large dashed/dotted paper circle frames the chain; the header row reads `PROJECT CHAIN`, `scroll to read ↓`, `01 / 04`.
-- **Compact deck (tall phones and tablets):** the same mechanics inside a full-viewport sticky stage, with the circle outline removed, tighter spacing and the scroll hint hidden on phones so everything fits without dropping text below 18px.
-- **Plain chain (fallback):** phones narrower than 360px, short windows, reduced-motion users and no-JS visitors get the always-readable vertical chain — every project visible at once, connected by the same numbered nodes and hand-drawn squiggles, with no pinned scrolling. The progress counter and scroll hint are hidden in this mode.
-- **Reduced motion or resizing across the threshold:** `script.js` cleans up inline transforms/heights/z-index and restores the plain chain; switching back re-enables the deck.
-- **Scroll smoothing:** scroll progress is eased with `requestAnimationFrame` so reveals settle smoothly; a sub-pixel snap at either end keeps project 02 fully hidden at progress 0.
-- **Print:** the deck unwraps into a flat list of all projects.
+### Unfold, one layer at a time
 
-Tuning lives near the top of the deck section in `script.js` (`STEP_VH`, `COMPACT_STEP_VH`, `SCROLL_USE`, `BEHIND`) and in section 9 of `style.css`.
+- Progress `p` runs 0 → 1. Each waiting layer gets its own window inside the middle 86% of that range: a short lead-in, then three phases separated by short "settle" beats, then a tail hold. Constants near the top of section 3 in `script.js`: `STEP_LEAD = 0.08`, `STEP_TAIL = 0.06`, `STEP_DUTY = 0.72`.
+- A moving layer is eased with `easeInOutCubic`, arcs a little to the right (14px on wide screens, 9px under 1000px), drops into its natural slot and straightens with a 1.2° landing wobble. Only one layer is ever in motion; later layers remain hidden in the stack until their own window starts.
+- A moving layer slides **behind** already-settled cards and above the still-waiting stack. The text is already printed on the card and fades in at the start of the move (it slides out from under the card above), so no large blank card peeks out. That's deliberate: a covered layer shows only the exposed part of its paper and copy while it emerges.
+- When a layer's top clears the card above, it becomes `.is-current`: its node is fully stamped in (the node starts appearing just before the handover), its card gets the orange offset shadow, its node turns orange, and the header readout advances (`01 / 04` → `04 / 04`). The connector squiggle for the layer below draws in as that layer lands.
+- Fully landed layers have identity transforms and sit in their natural layout slots with the CSS `--chain-gap` between them (16px default, 14px ≤ 999px). They never overlap each other. Scrolling back up runs the sequence in reverse and the cards tuck behind 01 again.
+- Scroll progress is smoothed with a `requestAnimationFrame` follow (it catches up in a fraction of a second), so big jumps such as PageDown, Home/End or a quick wheel flick still play as an unfold. The page snaps to exact progress when the difference is negligible.
+
+### Two deck modes
+
+`script.js` chooses a mode from the viewport and re-checks it on resize and font load:
+
+- **Pin** — wide desktops with room for the whole circle: viewport at least **1000 × 880 px**; and tall tablets where the compact panel fits whole (height **≥ 860 px** and panel height ≤ viewport height − 24 px, in practice widths around 699–999 px such as 768×1024). `#projects-pin` becomes `position: sticky` inside `#projects-runway`, which gets a runway height of orbit height + **1.9 × viewport height** (`PIN_TRAVEL_VH`). The pinned top sits at 8–28px from the top, and the circle/panel is width-clamped to `min(…, 100vh − 24px)` so the whole orbit fits on screen. Scrolling through the runway drives `p` from 0 to 1 in place; once the runway ends, normal scrolling resumes to the footer.
+- **Scrub** — phones, short windows and anything else. The orbit scrolls normally: `p` is 0 once its top reaches the middle of the viewport (`SCRUB_START_VH = 0.5`) and 1 once its bottom rises to 88% down the viewport (`SCRUB_END_VH = 0.88`). Short pages get at least 0.9 × viewport height of scroll (`SCRUB_MIN_TRAVEL_VH`) so the three layers still play at a readable pace, bounded by the document end. `html.deck-pin .orbit`'s width clamp does not apply here.
+- The rounded compact panel is used below 1000px: no circle, rounded ink border, dashed inner outline, background tint, stars hidden. Phones hide the "scroll to unfold" hint; the `01 / 04` readout stays.
+- Mode classes and inline measurements are removed and rebuilt when resizing crosses a threshold. Both modes produce the same stack at `p = 0` and the same vertical chain at `p = 1`.
+
+### Reduced motion, no script, print
+
+- With `prefers-reduced-motion: reduce`, the script never adds `.has-deck`; it also tears the deck down live if the preference changes while the page is open. Every project is a plain visible card in the vertical chain, the `01 / 04` counter and "scroll to unfold" hint are hidden, CSS animations (blink, caret, arrow nudge, pet wiggle) stop, smooth scrolling is off and scroll-linked transforms are cleared.
+- With JavaScript disabled/blocked, the same plain chain renders from HTML/CSS alone: all four projects visible, nodes and squiggles shown, no counter/hint. Download CV, mailto and social links still work.
+- Print hides grain, skip link, pet, CV button, stars and project status bits, and unwraps the deck into a flat list.
+
+Tuning lives near the top of section 3 in `script.js` (mode thresholds and timings) and in sections 7, 9 and 10 of `style.css` (stack offsets, gaps, orbit padding, card sizing).
 
 ## Preview locally
 
@@ -118,7 +142,7 @@ python -m http.server 8080
 # then open http://localhost:8080
 ```
 
-**Double-clicking `index.html`** also shows the whole site and works without JavaScript. The local fonts load through `@font-face` in `style.css`, with no preload hints and no console noise. The only `file://` quirk is the CV link: Chrome may open the PDF in a tab instead of downloading it because it ignores `download` on `file://`. Use the local server above for the production-identical experience.
+**Double-clicking `index.html`** also shows the whole site and works without JavaScript. The local fonts load through `@font-face` in `style.css`, with no preload hints and no console noise; the deck runs from `file://` too. The only `file://` quirk is the CV link: Chrome may open the PDF in a tab instead of downloading it because it ignores `download` on `file://`. Use the local server above for the production-identical experience.
 
 ## Deployment (GitHub Pages)
 
@@ -136,28 +160,32 @@ GitHub Pages redeploys automatically, usually within a minute or two. All paths 
 
 ## Responsive layout
 
-- **1360px and wider:** side column (Experience, then Education, then Contact) on the left; project chain on the right.
-- **1000–1359px:** one workspace column; Experience spans the top, Education and Contact share the next row, the project chain runs full-width underneath (up to 960px). The desktop deck still runs when the viewport is at least 600px tall.
-- **361–999px, 780px+ tall:** single column; Experience → Education → Contact stack above the compact pinned project deck.
-- **≤ 760px / ≤ 640px / ≤ 420px:** side column stacks to one column at 760px, phone header sizes tighten at 640px, and the CV icon and tighter gutters take over at 420px.
-- **320–1920px:** checked for horizontal overflow at 320, 360, 375, 390, 414, 430, 640, 760, 768, 999, 1000, 1024, 1280, 1366, 1440, 1536, 1680 and 1920px. No horizontal scroll; readable text stays at 18px or larger.
+- **≥ 1360px:** two columns — Experience / Education / Contact cards on the left, the orbit and project chain on the right (workspace max 1360px, shell gutters up to 48px). The orbit's column width is capped at 926–940px depending on the shell; while pinned it is further clamped to the viewport height.
+- **1000–1359px:** one workspace column: Experience spans the top, Education and Contact share the next row, and the orbit runs full-width underneath (up to 920px). The deck scrubs unless the window is at least 880px tall, in which case it pins.
+- **≤ 999px:** the orbit switches to a compact rounded panel (max 680px wide) with tighter stack offsets; pins only when the panel fits whole (≥ 860px tall); otherwise scrubs.
+- **≤ 699px:** the side column and project area stack in one column (max 560px).
+- **≤ 640px:** phone header sizes, one project row rhythm (title → GitHub button → description → tags), full-width cards, tighter orbit padding, hint hidden.
+- **≤ 420px:** CV icon hidden, title 22px, 50px pet, slightly tighter orbit/panel gutters and school-mark rows.
+- **320–1920px:** checked for horizontal overflow at 33 viewports between 320×568 and 1920×1080, at the start, middle and end of the page. No horizontal scroll; visible text stays at 18px or larger. `orbit { overflow: hidden; overflow: clip; }` keeps the rotated ring's square corners from widening 1000–1359px layouts.
 
 ## Accessibility and motion
 
-- Semantic landmarks (`header`, `main`, `aside`, `section`, `footer`), one `h1`, logical heading levels, a skip link that moves focus straight to `<main>` (`tabindex="-1"`, outline suppressed on the wrapper only), and visible 2px focus outlines (`--focus`) with a 4–5px offset on every interactive control.
-- The capybara is a real `<button>` with an `aria-label`: click/tap, Enter and Space replay the happy animation; hover and keyboard focus trigger it in CSS.
-- Decorative SVGs, grain, panel codes, chain nodes and connector squiggles are hidden from assistive tech. New-tab links include hidden “(opens in a new tab)” text.
-- `prefers-reduced-motion: reduce` stops the blink, ear/orange bounce, arrow nudge, smooth scroll and the pinned deck: every project is simply listed and visible.
-- With JavaScript disabled, all content is visible in the plain chain and Download CV still works; only the scroll choreography and the tap-to-repeat pet burst are skipped.
-- Hidden future projects in the deck use `visibility: hidden` (not just opacity), so keyboard users cannot tab into links they cannot see. Previously revealed items stay in the accessibility tree and keyboard order.
+- Semantic landmarks (`header`, `main`, `aside`, `section`, `footer`), one `h1`, logical heading levels; project titles are `h3` inside an ordered list of `<article>` index cards.
+- Skip link first in the tab order; it becomes visible on focus and moves focus straight to `<main>` (`tabindex="-1"`, outline suppressed on the wrapper only). The next Tab lands on the first control inside main (the email link). Every interactive control has a visible 3px `--focus` outline with offset.
+- The capybara is a real `<button>` with an `aria-label`: click/tap, Enter and Space replay the happy burst; hover and keyboard focus trigger it in CSS. Its ear, eye and orange pieces are decorative SVG.
+- Decorative SVG (grain, icons, stars, connectors, nodes), panel codes, the `01 / 04` readout and the scroll hint are hidden from assistive tech. New-tab links carry hidden “(opens in a new tab)” text. The 3D/layer transforms happen on real DOM cards so project text stays selectable and styled.
+- Waiting layers in the stack use `visibility: hidden` and `pointer-events: none`, so keyboard users cannot tab into hidden project links; as soon as a layer starts moving, its card becomes focusable. All four project links are focusable at the end of the unfold.
+- `prefers-reduced-motion: reduce` removes the blink, pet/arrow/caret animations, smooth scrolling and the stack-unfold deck (see above).
+- Without the script, all content is visible in the plain chain and Download CV still works.
+- Tested with keyboard-only navigation, reduced-motion (fresh and toggled live), script blocked, `file://`, and across the viewport matrix; no console errors or failed requests.
 
 ## Font licences
 
-All three families are distributed under the **SIL Open Font License, Version 1.1**. The latin subsets and licence texts live beside the font files, so the page makes no third-party font request at runtime.
+All three families are distributed under the **SIL Open Font License, Version 1.1**. The woff2 files and licence texts live in `assets/fonts/`, so the page makes no third-party request at runtime.
 
-- **Libre Caslon Display** — Copyright 2012 The Libre Caslon Display Authors (<https://github.com/impallari/Libre-Caslon-Display>); `assets/fonts/OFL-LibreCaslonDisplay.txt`.
-- **Source Serif 4** — Copyright 2014 The Source Serif 4 Project Authors (<https://github.com/adobe-fonts/source-serif>); `assets/fonts/OFL-SourceSerif4.txt`.
-- **IBM Plex Mono** — Copyright 2017 IBM Corp. with Reserved Font Name "Plex"; `assets/fonts/OFL-IBMPlexMono.txt`.
+- **Doto** — Copyright 2024 The Doto Project Authors (<https://github.com/oliverlalan/Doto>); `assets/fonts/OFL-Doto.txt`.
+- **Newsreader** — Copyright 2020 The Newsreader Project Authors (<http://github.com/productiontype/Newsreader>); `assets/fonts/OFL-Newsreader.txt`.
+- **DM Mono** — Copyright 2020 The DM Mono Project Authors (<https://www.github.com/googlefonts/dm-mono>); `assets/fonts/OFL-DMMono.txt`.
 
 ## Known placeholders
 

@@ -1,56 +1,64 @@
 /* ==========================================================================
-   Ankit Mohan Biswas — Magnum Opus
+   Ankit Mohan Biswas — pixel-art notebook portfolio
    --------------------------------------------------------------------------
    Contents
    1. Fonts
    2. Design tokens & reset
    3. Film grain + helpers
-   4. Header: capybara, masthead, Download CV
-   5. Layout & side sections (Experience, Education, Contact)
-   6. Project chain — plain list base (mobile / no-JS / reduced motion)
-   7. Footer
-   8. Responsive rules
-   9. Pinned scroll-driven project chain (desktop, wide + tall enough)
-   10. Reduced motion & print
+   4. Header: capybara pet, title, Download CV
+   5. Layout: side column + project circle
+   6. Experience, education & contact cards
+   7. Project chain (circle, squiggles, nodes, index-card layers)
+   8. Footer
+   9. Responsive rules (1920 → 320)
+  10. Stack-unfold deck (pinned on desktop, scroll-scrubbed elsewhere)
+  11. Reduced motion & print
 
    Edit colours in section 2, text in index.html, behaviour in script.js.
    ========================================================================== */
 
 /* 1. Fonts ---------------------------------------------------------------- */
-/* Three local families, each with one job (all SIL OFL 1.1, licence texts alongside):
-   - Libre Caslon Display  -> masthead, section titles, project titles
-   - Source Serif 4        -> body copy, descriptions, names, links, footer
-   - IBM Plex Mono         -> labels, dates, numbers, tags, buttons
-   All roman, no italics: the classic contrast is old-style serif vs modern serif
-   vs technical mono. Local woff2 files keep the site fast and offline-friendly;
-   fallback stacks in section 2 keep everything readable if they fail to load. */
+/* Three local faces, each with one job (all SIL OFL 1.1, licence texts alongside):
+   - Doto        → dot-matrix display: masthead, panel titles, project titles
+   - Newsreader  → editorial text + italic asides: descriptions, names, tagline
+   - DM Mono     → machine labels: buttons, dates, tags, numbers
+   Local woff2 files keep the site fast, offline-friendly and GitHub Pages ready.
+   If they fail to load, the fallback stacks in section 2 keep everything readable. */
 @font-face {
-  font-family: "Libre Caslon Display";
-  src: url("assets/fonts/libre-caslon-display-400.woff2") format("woff2");
+  font-family: "Doto";
+  src: url("assets/fonts/doto.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Newsreader";
+  src: url("assets/fonts/newsreader-regular.woff2") format("woff2");
+  font-weight: 300 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Newsreader";
+  src: url("assets/fonts/newsreader-italic.woff2") format("woff2");
+  font-weight: 300 600;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "DM Mono";
+  src: url("assets/fonts/dm-mono-400.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "Source Serif 4";
-  src: url("assets/fonts/source-serif-4-var.woff2") format("woff2");
-  font-weight: 200 900;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "IBM Plex Mono";
-  src: url("assets/fonts/ibm-plex-mono-400.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "IBM Plex Mono";
-  src: url("assets/fonts/ibm-plex-mono-500.woff2") format("woff2");
+  font-family: "DM Mono";
+  src: url("assets/fonts/dm-mono-500.woff2") format("woff2");
   font-weight: 500;
   font-style: normal;
   font-display: swap;
@@ -58,26 +66,26 @@
 
 /* 2. Design tokens & reset ------------------------------------------------ */
 :root {
-  /* EDIT: palette. --accent is for shapes and the active chain node;
-     --accent-deep passes AA contrast for small text on paper. */
+  /* EDIT: palette */
   --paper: #E8DCC4;
-  --paper-light: #F2E8D6;
-  --ink: #241B13;
-  --ink-soft: #3F3125;
+  --paper-light: #F3EAD8;
+  --paper-deep: #DACBAD;
+  --ink: #2B2118;
+  --ink-soft: #4C3A2B;
   --muted: #5B4837;
-  --accent: #A8461B;
-  --accent-deep: #7C3213;
-  --rule: rgba(36, 27, 19, 0.22);
-  --rule-strong: rgba(36, 27, 19, 0.48);
-  --focus: #1E4E79;
-  --on-accent: #FFF7E9;
+  --accent: #B9561F;
+  --accent-deep: #8A3C14;
+  --gold: #D08A2E;
+  --moss: #566546;
+  --focus: #1F4F7A;
 
-  --font-display: "Libre Caslon Display", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-  --font-body: "Source Serif 4", "Iowan Old Style", Georgia, "Times New Roman", serif;
-  --font-mono: "IBM Plex Mono", Consolas, "Courier New", ui-monospace, monospace;
+  --font-display: "Doto", "Lucida Console", "Courier New", ui-monospace, monospace;
+  --font-body: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-mono: "DM Mono", "Lucida Console", "Courier New", ui-monospace, monospace;
 
-  --shell-max: 1400px;
-  --radius: 2px;
+  --chain-gap: 20px;
+  --radius: 8px;
+  --shell-max: 1360px;
 }
 
 *,
@@ -96,12 +104,16 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background: var(--paper);
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(ellipse 90% 65% at 50% 0%, #EFE5D1 0%, rgba(239, 229, 209, 0) 62%),
+    radial-gradient(ellipse 70% 60% at 100% 100%, rgba(218, 203, 173, 0.65) 0%, rgba(218, 203, 173, 0) 60%);
+  background-attachment: fixed;
   color: var(--ink);
   font-family: var(--font-body);
   font-size: 21px;
   font-weight: 400;
-  line-height: 1.5;
+  line-height: 1.42;
   font-optical-sizing: auto;
   font-kerning: normal;
   font-synthesis: none;
@@ -137,9 +149,9 @@ strong {
 }
 
 :focus-visible {
-  outline: 2px solid var(--focus);
+  outline: 3px solid var(--focus);
   outline-offset: 4px;
-  border-radius: 1px;
+  border-radius: 2px;
 }
 
 /* 3. Film grain + helpers ------------------------------------------------- */
@@ -150,7 +162,7 @@ strong {
   width: 100%;
   height: 100%;
   z-index: 60;
-  opacity: 0.13;
+  opacity: 0.16;
   mix-blend-mode: multiply;
   pointer-events: none;
 }
@@ -159,7 +171,7 @@ strong {
   width: 100%;
   max-width: var(--shell-max);
   margin-inline: auto;
-  padding-inline: clamp(20px, 4vw, 56px);
+  padding-inline: clamp(14px, 4vw, 48px);
 }
 
 .sr-only {
@@ -182,21 +194,21 @@ strong {
 
 .skip-link {
   position: absolute;
-  left: 16px;
+  left: 14px;
   top: 12px;
   z-index: 100;
-  padding: 9px 14px 10px;
+  padding: 8px 14px 9px;
   background: var(--ink);
   color: var(--paper-light);
-  border: 1px solid var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--accent);
   font-family: var(--font-mono);
   font-size: 18px;
   font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   text-decoration: none;
   transform: translateY(-220%);
-  transition: transform 0.2s ease;
 }
 
 .skip-link:focus {
@@ -204,7 +216,7 @@ strong {
 }
 
 /* The skip link focuses <main> directly; an outline around the whole page
-   would be noise, and interactive controls inside keep their own outlines. */
+   would be noise, and controls inside keep their own outlines. */
 main:focus { outline: none; }
 
 /* 4. Header --------------------------------------------------------------- */
@@ -212,11 +224,9 @@ main:focus { outline: none; }
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  column-gap: clamp(12px, 1.8vw, 26px);
-  row-gap: 12px;
-  padding-top: clamp(20px, 3.2vw, 40px);
-  padding-bottom: clamp(18px, 2.4vw, 28px);
-  border-bottom: 1px solid var(--rule);
+  gap: clamp(12px, 2.4vw, 32px);
+  padding-top: clamp(18px, 3.2vw, 40px);
+  padding-bottom: clamp(10px, 2vw, 22px);
 }
 
 /* --- Capybara pet button --- */
@@ -225,20 +235,18 @@ main:focus { outline: none; }
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  width: clamp(58px, 6.6vw, 88px);
+  width: clamp(56px, 7vw, 92px);
   aspect-ratio: 1;
   padding: 7px;
-  background: rgba(242, 232, 214, 0.42);
+  background: var(--paper-light);
   color: var(--ink);
-  border: 1px solid var(--rule-strong);
+  border: 2.5px solid var(--ink);
   border-radius: var(--radius);
+  box-shadow: 4px 4px 0 var(--ink);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
-  transition:
-    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
-    border-color 0.2s ease,
-    background-color 0.2s ease;
+  transition: translate 120ms steps(2, end), box-shadow 120ms steps(2, end), background-color 140ms ease;
 }
 
 .pet-art {
@@ -249,12 +257,13 @@ main:focus { outline: none; }
 }
 
 .pet:focus-visible {
-  outline: 2px solid var(--focus);
+  outline: 3px solid var(--focus);
   outline-offset: 4px;
 }
 
 .pet:active {
-  transform: translateY(0) scale(0.97);
+  translate: 2px 2px;
+  box-shadow: 1px 1px 0 var(--ink);
 }
 
 /* Idle blink (about every 5 seconds) */
@@ -271,7 +280,7 @@ main:focus { outline: none; }
 .pet-eye-happy,
 .pet-blush {
   opacity: 0;
-  transition: opacity 0.14s ease;
+  transition: opacity 120ms steps(2, end);
 }
 
 .pet-ear {
@@ -303,19 +312,19 @@ main:focus { outline: none; }
 
 @keyframes ear-wiggle-left {
   0%, 100% { transform: rotate(0deg); }
-  35% { transform: rotate(-11deg); }
-  70% { transform: rotate(7deg); }
+  30% { transform: rotate(-12deg); }
+  70% { transform: rotate(8deg); }
 }
 
 @keyframes ear-wiggle-right {
   0%, 100% { transform: rotate(0deg); }
-  35% { transform: rotate(11deg); }
-  70% { transform: rotate(-7deg); }
+  30% { transform: rotate(12deg); }
+  70% { transform: rotate(-8deg); }
 }
 
 @keyframes orange-bounce {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
+  50% { transform: translateY(-6px); }
 }
 
 /* Happy state: keyboard focus, tap/press, and JS-held .is-happy (tap / click / Enter / Space) */
@@ -341,31 +350,31 @@ main:focus { outline: none; }
 .pet:focus-visible .pet-ear--left,
 .pet:active .pet-ear--left,
 .pet.is-happy .pet-ear--left {
-  animation: ear-wiggle-left 0.42s ease-in-out 1;
+  animation: ear-wiggle-left 0.4s steps(2, end) 2;
 }
 
 .pet:focus-visible .pet-ear--right,
 .pet:active .pet-ear--right,
 .pet.is-happy .pet-ear--right {
-  animation: ear-wiggle-right 0.42s ease-in-out 1;
+  animation: ear-wiggle-right 0.4s steps(2, end) 2;
 }
 
 .pet:focus-visible .pet-orange,
 .pet:active .pet-orange,
 .pet.is-happy .pet-orange {
-  animation: orange-bounce 0.3s ease-in-out 3 alternate;
+  animation: orange-bounce 0.28s steps(3, end) 4 alternate;
 }
 
 /* Hover state only on devices that actually hover (avoids sticky hover on touch). */
 @media (hover: hover) {
   .pet:hover {
-    transform: translateY(-2px);
-    border-color: var(--ink-soft);
-    background: var(--paper-light);
+    translate: -2px -2px;
+    box-shadow: 6px 6px 0 var(--ink);
   }
 
   .pet:hover:active {
-    transform: translateY(0) scale(0.97);
+    translate: 2px 2px;
+    box-shadow: 1px 1px 0 var(--ink);
   }
 
   .pet:hover .pet-eye-open,
@@ -380,250 +389,309 @@ main:focus { outline: none; }
   }
 
   .pet:hover .pet-ear--left {
-    animation: ear-wiggle-left 0.42s ease-in-out 1;
+    animation: ear-wiggle-left 0.4s steps(2, end) 2;
   }
 
   .pet:hover .pet-ear--right {
-    animation: ear-wiggle-right 0.42s ease-in-out 1;
+    animation: ear-wiggle-right 0.4s steps(2, end) 2;
   }
 
   .pet:hover .pet-orange {
-    animation: orange-bounce 0.3s ease-in-out 3 alternate;
+    animation: orange-bounce 0.28s steps(3, end) 4 alternate;
   }
 }
 
 /* --- Title block --- */
+/* flex-basis lets the title keep its natural width; default min-width:auto
+   keeps the heading's widest word intact. If a fallback monospace face is
+   wider than Doto, the Download CV button wraps onto its own right-aligned
+   line instead of overlapping the heading. */
 .title-block {
-  flex: 1 1 260px;
-  min-width: 0;
+  flex: 1 1 100px;
 }
 
 .site-title {
   font-family: var(--font-display);
-  font-size: clamp(2.55rem, 4.7vw, 4.35rem);
-  font-weight: 400;
-  line-height: 0.98;
-  letter-spacing: -0.012em;
+  font-variation-settings: "ROND" 0, "wght" 900;
+  font-size: clamp(2rem, 4.25vw, 3.85rem);
+  font-weight: 900;
+  line-height: 0.96;
+  letter-spacing: 0;
   color: var(--ink);
   text-wrap: balance;
+  text-transform: uppercase;
 }
 
 .title-word {
   display: inline-block;
 }
 
+.title-word--pair {
+  white-space: nowrap;
+}
+
+/* Italic serif tagline against the dot-matrix masthead: the main editorial
+   contrast of the page. The caret stays mono so it reads as a cursor. */
 .tagline {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-top: 8px;
+  gap: 9px;
+  margin-top: 7px;
   font-family: var(--font-body);
-  font-size: clamp(20px, 1.5vw, 23px);
+  font-size: clamp(21px, 1.7vw, 25px);
+  font-style: italic;
   font-weight: 400;
-  line-height: 1.3;
-  color: var(--muted);
+  line-height: 1.2;
+  color: var(--ink-soft);
+  white-space: nowrap;
 }
 
 .tagline::before {
   content: "";
   flex: none;
-  width: 7px;
-  height: 7px;
+  width: 10px;
+  height: 10px;
   background: var(--accent);
+  box-shadow: 2px 2px 0 var(--ink);
 }
 
-/* --- Download CV: a quiet ruled link, not a boxed button --- */
+.tagline-caret {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 500;
+  color: var(--accent-deep);
+  animation: caret-blink 1.15s steps(1, end) infinite;
+}
+
+@keyframes caret-blink {
+  0%, 55% { opacity: 1; }
+  56%, 100% { opacity: 0; }
+}
+
+/* --- Download CV button --- */
 .cv-button {
   display: inline-flex;
   flex: 0 0 auto;
-  align-items: center;
-  gap: 8px;
   margin-left: auto;
-  padding: 6px 0 5px;
-  color: var(--ink);
-  border-bottom: 1px solid var(--ink-soft);
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 16px 14px;
+  background: var(--ink);
+  color: var(--paper-light);
+  border: 2.5px solid var(--ink);
+  border-radius: 6px;
+  box-shadow: 4px 4px 0 var(--accent);
   font-family: var(--font-mono);
   font-size: 18px;
   font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: 0.01em;
+  line-height: 1;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   text-decoration: none;
   white-space: nowrap;
-  transition: color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  transition: translate 120ms steps(2, end), box-shadow 120ms steps(2, end), background-color 140ms ease;
 }
 
 .cv-icon {
   flex: none;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
 }
 
 .cv-button:hover {
-  color: var(--accent-deep);
-  border-color: var(--accent-deep);
-  transform: translateY(-1px);
+  background: #3B2D21;
+  translate: -2px -2px;
+  box-shadow: 6px 6px 0 var(--accent);
 }
 
 .cv-button:active {
-  transform: translateY(0);
+  translate: 2px 2px;
+  box-shadow: 2px 2px 0 var(--accent);
 }
 
 .cv-button:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 5px;
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
 }
 
-/* 5. Layout & side sections ----------------------------------------------- */
+/* 5. Layout --------------------------------------------------------------- */
 .workspace {
   display: grid;
-  grid-template-columns: minmax(264px, 306px) minmax(0, 1fr);
-  gap: clamp(36px, 4vw, 60px);
+  grid-template-columns: minmax(250px, 290px) minmax(0, 1fr);
+  gap: clamp(28px, 3.2vw, 48px);
   align-items: start;
-  padding-top: clamp(24px, 3vw, 38px);
-  padding-bottom: clamp(40px, 5vw, 64px);
+  padding-top: clamp(12px, 2vw, 24px);
+  padding-bottom: clamp(36px, 5vw, 64px);
 }
 
 .side-column {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: clamp(22px, 2.5vw, 30px);
+  gap: 26px;
 }
 
 .projects {
   min-width: 0;
-  width: 100%;
 }
 
-/* Side sections are editorial columns, not floating cards: hairline top rule,
-   no box, no shadow, no radius. */
+/* 6. Education & contact cards -------------------------------------------- */
 .panel {
-  padding-top: 16px;
-  background: none;
-  border: 0;
-  border-top: 1px solid var(--rule-strong);
-  border-radius: 0;
-  box-shadow: none;
+  background: var(--paper-light);
+  border: 2.5px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: 6px 6px 0 rgba(43, 33, 24, 0.16);
 }
 
-.panel-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
+.exp-card,
+.edu-card {
+  position: relative;
+  padding: clamp(18px, 2.2vw, 26px);
 }
 
-.panel-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-display);
-  font-size: clamp(28px, 2.2vw, 34px);
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: -0.005em;
-  color: var(--ink);
+/* little pixel tab on the top card of the side column */
+.exp-card::after {
+  content: "";
+  position: absolute;
+  top: -9px;
+  right: 22px;
+  width: 18px;
+  height: 18px;
+  background: var(--accent);
+  border: 2.5px solid var(--ink);
 }
 
-.panel-icon {
-  display: none;
-}
-
-.panel-code {
-  font-family: var(--font-mono);
-  font-size: 18px;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: 0.06em;
-  color: var(--accent-deep);
-}
-
-/* --- Experience --- */
+/* Experience */
 .exp-role {
   font-family: var(--font-body);
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 600;
-  line-height: 1.25;
-  letter-spacing: -0.005em;
+  line-height: 1.24;
   color: var(--ink);
 }
 
 .exp-org {
-  margin-top: 2px;
-  font-size: 20px;
+  margin-top: 3px;
+  font-family: var(--font-mono);
+  font-size: 18px;
   line-height: 1.4;
-  color: var(--ink-soft);
+  color: var(--muted);
 }
 
 .exp-meta {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 2px 8px;
-  margin-top: 7px;
+  gap: 3px 12px;
+  margin-top: 8px;
   font-family: var(--font-mono);
   font-size: 18px;
+  font-weight: 500;
   line-height: 1.35;
-  color: var(--muted);
+  letter-spacing: 0.02em;
+  color: var(--accent-deep);
 }
 
 .exp-sep {
-  color: var(--accent);
+  color: var(--muted);
+  font-weight: 400;
 }
 
 .exp-points {
   display: grid;
   gap: 8px;
-  margin-top: 16px;
-  padding-left: 17px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 2px dashed rgba(43, 33, 24, 0.34);
+  font-size: 19px;
+  line-height: 1.42;
+  color: var(--ink-soft);
 }
 
 .exp-points li {
   position: relative;
-  font-size: 20px;
-  line-height: 1.46;
-  color: var(--ink-soft);
+  padding-left: 16px;
   text-wrap: pretty;
 }
 
 .exp-points li::before {
   content: "";
   position: absolute;
-  left: -17px;
-  top: 0.64em;
-  width: 5px;
-  height: 5px;
+  left: 0;
+  top: 0.55em;
+  width: 6px;
+  height: 6px;
   background: var(--accent);
 }
 
 .exp-points strong {
-  font-weight: 600;
   color: var(--ink);
 }
 
-/* --- Education --- */
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.panel-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--font-display);
+  font-variation-settings: "ROND" 0, "wght" 800;
+  font-size: clamp(24px, 2.1vw, 28px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+
+.panel-title--small {
+  font-size: clamp(22px, 1.9vw, 25px);
+}
+
+.panel-icon {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  color: var(--accent-deep);
+}
+
+.panel-code {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
 .edu-list {
   display: grid;
-  gap: 17px;
+  gap: 18px;
 }
 
 .edu-item + .edu-item {
-  padding-top: 15px;
-  border-top: 1px solid var(--rule);
+  padding-top: 16px;
+  border-top: 2px dashed rgba(43, 33, 24, 0.34);
 }
 
+/* Small caps mono labels over serif names: 1) SCHOOL / 2) COLLEGE */
 .edu-step {
   font-family: var(--font-mono);
   font-size: 18px;
   font-weight: 500;
   line-height: 1.3;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   color: var(--accent-deep);
+  text-transform: uppercase;
 }
 
 .edu-num {
-  margin-right: 3px;
+  font-weight: 500;
 }
 
 .edu-name {
@@ -631,7 +699,7 @@ main:focus { outline: none; }
   font-family: var(--font-body);
   font-size: 22px;
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.24;
   color: var(--ink);
   overflow-wrap: break-word;
 }
@@ -640,13 +708,14 @@ main:focus { outline: none; }
   margin-top: 5px;
   font-family: var(--font-mono);
   font-size: 18px;
-  line-height: 1.45;
+  line-height: 1.4;
   color: var(--muted);
   text-wrap: balance;
 }
 
-/* Small square bullet before the place name; if the meta wraps, the bullet
-   opens the second line with "Kolkata" instead of dangling at the end. */
+/* Orange square bullet (same pixel-square as the tag separators) leads the
+   place name, so a wrapped meta line reads "degree" / "■ Kolkata" instead of
+   leaving a separator dangling at the end of line one. */
 .edu-place::before {
   content: "";
   display: inline-block;
@@ -660,68 +729,102 @@ main:focus { outline: none; }
 .chip-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px 6px;
-  margin-top: 11px;
+  gap: 8px 7px;
+  margin-top: 12px;
 }
 
 .pixel-chip {
   display: inline-block;
   padding: 3px 8px 4px;
-  background: transparent;
-  border: 1px solid var(--rule-strong);
-  border-radius: 1px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
   font-family: var(--font-mono);
   font-size: 18px;
-  font-weight: 400;
-  line-height: 1.15;
-  letter-spacing: 0.005em;
-  color: var(--ink-soft);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--ink);
   white-space: nowrap;
 }
 
 .pixel-chip--accent {
-  border-color: var(--accent);
-  color: var(--accent-deep);
+  background: var(--ink);
+  color: var(--paper-light);
 }
 
+/* School marks: dashed ledger rows inside the Education card */
 .marks-list {
   display: grid;
-  margin-top: 8px;
+  gap: 6px;
+  margin-top: 10px;
 }
 
 .marks-list li {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
-  padding: 6px 0 7px;
-  border-bottom: 1px solid var(--rule);
-}
-
-.marks-list li:last-child {
-  padding-bottom: 2px;
-  border-bottom: 0;
-}
-
-.marks-label {
+  gap: 10px;
+  padding: 6px 9px 7px;
+  border: 2px dashed rgba(43, 33, 24, 0.34);
+  border-radius: 4px;
   font-family: var(--font-mono);
   font-size: 18px;
   line-height: 1.3;
-  color: var(--muted);
+}
+
+.marks-label {
+  color: var(--ink-soft);
+}
+
+.marks-dot {
+  color: var(--accent);
+  font-weight: 500;
 }
 
 .marks-value {
-  flex: none;
-  font-family: var(--font-body);
-  font-size: 22px;
-  font-weight: 600;
-  line-height: 1.2;
+  font-weight: 500;
   color: var(--ink);
-  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-/* --- Contact --- */
+.edu-now {
+  margin-top: 18px;
+  padding-top: 15px;
+  border-top: 2px dashed rgba(43, 33, 24, 0.34);
+}
+
+.mini-label {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--moss);
+}
+
+.edu-now .mini-label + p {
+  margin-top: 5px;
+  font-size: 20px;
+  line-height: 1.42;
+  color: var(--ink-soft);
+}
+
+.contact-card {
+  padding: 18px 22px 20px;
+  background: rgba(243, 234, 216, 0.55);
+  border-style: dashed;
+  box-shadow: 5px 5px 0 rgba(43, 33, 24, 0.1);
+}
+
+.contact-card .panel-head {
+  margin-bottom: 12px;
+}
+
+/* Stacked label + link: full card width for the serif address, so nothing
+   wraps mid-email even in the 250–290px desktop side column. */
 .contact-list {
   display: grid;
   gap: 11px;
@@ -735,9 +838,10 @@ main:focus { outline: none; }
 .contact-label {
   font-family: var(--font-mono);
   font-size: 18px;
-  font-weight: 400;
-  line-height: 1.3;
-  letter-spacing: 0.03em;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--accent-deep);
 }
 
@@ -746,106 +850,207 @@ main:focus { outline: none; }
   font-family: var(--font-body);
   font-size: 21px;
   font-weight: 500;
-  line-height: 1.3;
+  line-height: 1.28;
   color: var(--ink);
   text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-decoration-color: var(--rule-strong);
+  text-decoration-thickness: 1.2px;
   text-underline-offset: 4px;
   overflow-wrap: anywhere;
-  transition: color 0.2s ease, text-decoration-color 0.2s ease;
 }
 
 .contact-list a:hover {
   color: var(--accent-deep);
-  text-decoration-color: var(--accent-deep);
+  text-decoration-thickness: 2px;
 }
 
-/* 6. Project chain — plain list base -------------------------------------- */
-/* This is the always-available layout: phones, tablets, short windows,
-   no JavaScript, and prefers-reduced-motion. No box, no shadow, no circle
-   container: just numbered nodes, hand-drawn squiggles, titles and text. */
-.projects-runway {
-  position: relative;
+.contact-place {
+  margin-top: 14px;
+  font-family: var(--font-body);
+  font-size: 19px;
+  font-style: italic;
+  line-height: 1.35;
+  color: var(--muted);
 }
 
-.projects-pin {
-  position: relative;
+/* 7. Project chain -------------------------------------------------------- */
+/* Each project is an index-card "layer" on a chunky pixel chain. In the plain
+   fallback (no JS, reduced motion, print) every card sits in its natural slot,
+   one below the other, joined by numbered nodes and hand-drawn squiggles. */
+.projects {
+  width: 100%;
 }
 
 .orbit {
   position: relative;
   display: flex;
   flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  max-width: 920px;
+  aspect-ratio: 1 / 1;
+  margin-inline: auto;
+  /* The ring is a rotated square box around a dashed circle: clipping keeps
+     its invisible corners from widening the page on 1000–1359px windows. */
+  overflow: hidden;
+  overflow: clip;
+  /* Symmetric vertical padding keeps the chain centred on the circle's widest
+     line. 120px side padding keeps every row inside the ring (see README). */
+  padding: 56px 120px;
+}
+
+.orbit-ring {
+  position: absolute;
+  inset: 4px;
+  z-index: 0;
+  border: 2.5px dashed var(--ink);
+  border-radius: 50%;
+  opacity: 0.62;
+  pointer-events: none;
+  rotate: var(--orbit-rot, 0deg);
+}
+
+.orbit::before {
+  content: "";
+  position: absolute;
+  inset: 20px;
+  z-index: 0;
+  border: 2px dotted rgba(43, 33, 24, 0.34);
+  border-radius: 50%;
+  pointer-events: none;
 }
 
 .projects-bar {
+  position: absolute;
+  top: clamp(6px, 0.8vw, 12px);
+  left: clamp(46px, 7.4vw, 92px);
+  right: clamp(46px, 7.4vw, 92px);
+  z-index: 5;
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: 4px 16px;
-  margin-bottom: 22px;
-  padding-top: 14px;
-  border-top: 1px solid var(--rule-strong);
+  gap: 10px;
 }
 
 .projects-heading {
-  font-family: var(--font-display);
-  font-size: clamp(28px, 2.2vw, 34px);
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: -0.005em;
-  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
 }
 
 .projects-status {
-  display: none;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  white-space: nowrap;
 }
 
 .projects-hint {
-  display: none;
+  font-family: var(--font-body);
+  font-size: 20px;
+  font-style: italic;
+  line-height: 1.1;
+  color: var(--muted);
+  white-space: nowrap;
 }
 
 .hint-arrow {
   display: inline-block;
   margin-left: 2px;
   color: var(--accent-deep);
-  animation: arrow-nudge 1.8s ease-in-out infinite;
+  animation: arrow-nudge 1.5s steps(2, end) infinite;
+}
+
+/* Without the script (or with reduced motion) everything is already laid out,
+   so "scroll to unfold" would be misleading. The 01 / 04 readout follows the
+   same rule via html.has-deck below. */
+html:not(.has-deck) .projects-hint {
+  display: none;
 }
 
 @keyframes arrow-nudge {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(3px); }
+  50% { transform: translateY(4px); }
 }
 
+/* "01 / 04" progress readout: only shown while the stack-unfold deck is on. */
 .projects-count {
+  display: none;
+  align-items: baseline;
+  gap: 3px;
   font-family: var(--font-mono);
   font-size: 18px;
   font-weight: 500;
   line-height: 1.2;
-  letter-spacing: 0.03em;
-  color: var(--accent-deep);
-  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+}
+
+html.has-deck .projects-count {
+  display: inline-flex;
 }
 
 .count-sep {
-  margin: 0 5px;
-  color: var(--rule-strong);
+  color: var(--accent);
 }
 
-.orbit-ring,
-.orbit::before {
-  display: none;
+#project-current {
+  color: var(--accent-deep);
 }
 
-.project-stage {
-  position: relative;
-  z-index: 2;
+.pixel-star {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  transform: translate3d(0, var(--parallax-y, 0px), 0) rotate(var(--star-rotate, 0deg));
+}
+
+.star-a {
+  top: 10%;
+  left: 7%;
+  width: 22px;
+  height: 22px;
+  color: var(--accent);
+  --star-rotate: 8deg;
+}
+
+.star-b {
+  top: 22%;
+  right: 5%;
+  width: 16px;
+  height: 16px;
+  color: var(--moss);
+  --star-rotate: -10deg;
+}
+
+.star-c {
+  bottom: 13%;
+  left: 11%;
+  width: 14px;
+  height: 14px;
+  color: var(--ink);
+  opacity: 0.65;
+}
+
+.star-d {
+  bottom: 20%;
+  right: 8%;
+  width: 18px;
+  height: 18px;
+  color: var(--gold);
+  --star-rotate: 12deg;
 }
 
 .project-chain {
-  --chain-gap: 22px;
+  --chain-gap: 16px;
+  /* Stack look: how far each waiting layer peeks out from behind card 01.
+     script.js reads these three values so CSS breakpoints stay in charge. */
+  --stack-dx: 8px;
+  --stack-dy: 9px;
+  --stack-rot: 1.6deg;
   position: relative;
   z-index: 2;
   display: flex;
@@ -857,125 +1062,133 @@ main:focus { outline: none; }
 .chain-item {
   position: relative;
   display: grid;
-  grid-template-columns: 36px minmax(0, 1fr);
-  column-gap: 18px;
+  grid-template-columns: 34px minmax(0, 1fr);
+  column-gap: 16px;
   align-items: start;
+  z-index: var(--layer-z, 1);
 }
 
 .chain-node {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
-  background: var(--paper);
-  border: 1px solid var(--rule-strong);
-  border-radius: 0;
+  width: 34px;
+  height: 34px;
+  background: var(--paper-light);
+  border: 2.5px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
   font-family: var(--font-mono);
   font-size: 18px;
   font-weight: 500;
   line-height: 1;
   color: var(--ink);
-  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  transition: background-color 140ms ease, color 140ms ease;
 }
 
+.chain-item.is-current .chain-node,
 .chain-item:hover .chain-node,
 .chain-item:focus-within .chain-node {
   background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
+  color: var(--paper-light);
 }
 
-/* Hand-drawn squiggle from this node down to the next node. */
+/* pixel squiggle between nodes; height bridges this item's node to the next item's top */
 .chain-connector {
   position: absolute;
-  left: 12px;
-  top: 38px;
+  left: 13px;
+  top: 37px;
   z-index: 0;
-  width: 12px;
-  height: calc(100% - 38px + var(--chain-gap));
-  color: var(--ink-soft);
-  opacity: 0.6;
+  width: 8px;
+  height: calc(100% - 37px + var(--chain-gap));
+  color: var(--ink);
+  opacity: 0.72;
   overflow: visible;
   pointer-events: none;
+  transform-origin: 50% 0;
 }
 
-.chain-connector path {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
+/* Index-card layer */
 .project {
+  position: relative;
+  z-index: 1;
   min-width: 0;
-  padding-bottom: 14px;
-  background: none;
-  border-bottom: 1px solid var(--rule);
-  border-radius: 0;
-  box-shadow: none;
+  padding: 11px 16px 13px;
+  background: var(--paper-light);
+  border: 2.5px solid var(--ink);
+  border-radius: 6px;
+  box-shadow: 3px 3px 0 rgba(43, 33, 24, 0.18);
+  transform-origin: 50% 50%;
+  transition: background-color 160ms ease, box-shadow 160ms ease;
 }
 
-.chain-item:last-child .project {
-  padding-bottom: 0;
-  border-bottom: 0;
+.chain-item:hover .project,
+.chain-item:focus-within .project {
+  background: #F7EFDF;
+  box-shadow: 5px 5px 0 rgba(43, 33, 24, 0.26);
+}
+
+.chain-item.is-current .project {
+  box-shadow: 5px 5px 0 var(--accent);
 }
 
 .project-top {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: 4px 14px;
+  gap: 5px 12px;
 }
 
 .project-title {
   font-family: var(--font-display);
-  font-size: clamp(26px, 2.1vw, 31px);
-  font-weight: 400;
-  line-height: 1.08;
-  letter-spacing: -0.004em;
+  font-variation-settings: "ROND" 0, "wght" 800;
+  font-size: clamp(22px, 1.8vw, 26px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.005em;
   color: var(--ink);
-  transition: color 0.25s ease;
 }
 
 .project-link {
   flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 2px 0;
-  background: none;
-  border: 0;
-  border-bottom: 1px solid var(--rule-strong);
-  border-radius: 0;
-  box-shadow: none;
+  display: inline-block;
+  padding: 3px 8px 4px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
   font-family: var(--font-mono);
   font-size: 18px;
-  font-weight: 400;
-  line-height: 1.25;
-  letter-spacing: 0.01em;
-  color: var(--ink-soft);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ink);
   text-decoration: none;
-  transition: color 0.2s ease, border-color 0.2s ease;
+  transition: translate 120ms steps(2, end), box-shadow 120ms steps(2, end), background-color 140ms ease, color 140ms ease;
 }
 
 .project-link:hover {
-  color: var(--accent-deep);
-  border-color: var(--accent-deep);
+  background: var(--ink);
+  color: var(--paper-light);
+  translate: -1px -1px;
+  box-shadow: 4px 4px 0 var(--accent);
+}
+
+.project-link:active {
+  translate: 2px 2px;
+  box-shadow: 1px 1px 0 var(--ink);
 }
 
 .project-link:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 4px;
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
 }
 
 .project-desc {
   margin-top: 5px;
-  font-size: clamp(20px, 1.4vw, 21px);
-  line-height: 1.44;
+  font-size: 20px;
+  line-height: 1.4;
   color: var(--ink-soft);
   text-wrap: pretty;
 }
@@ -984,7 +1197,7 @@ main:focus { outline: none; }
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 2px 9px;
+  gap: 3px 10px;
   margin-top: 7px;
   font-family: var(--font-mono);
   font-size: 18px;
@@ -1003,7 +1216,7 @@ main:focus { outline: none; }
   display: inline-block;
   width: 4px;
   height: 4px;
-  margin-right: 9px;
+  margin-right: 10px;
   background: var(--accent);
 }
 
@@ -1012,9 +1225,9 @@ main:focus { outline: none; }
   color: var(--accent-deep);
 }
 
-/* 7. Footer --------------------------------------------------------------- */
+/* 8. Footer --------------------------------------------------------------- */
 .site-footer {
-  padding-bottom: clamp(28px, 4vw, 46px);
+  padding-bottom: clamp(26px, 4vw, 44px);
 }
 
 .footer-inner {
@@ -1023,20 +1236,21 @@ main:focus { outline: none; }
   align-items: flex-start;
   justify-content: space-between;
   gap: 10px 32px;
-  padding-top: 18px;
-  border-top: 1px solid var(--rule-strong);
+  padding-top: 20px;
+  border-top: 2px dashed rgba(43, 33, 24, 0.4);
   color: var(--muted);
-  font-size: 18px;
-  line-height: 1.5;
+  font-size: 19px;
+  line-height: 1.45;
 }
 
 .footer-note {
+  font-style: italic;
   white-space: nowrap;
 }
 
 .footer-also {
-  max-width: 760px;
-  text-wrap: pretty;
+  max-width: 720px;
+  text-wrap: balance;
 }
 
 .footer-also a {
@@ -1051,61 +1265,99 @@ main:focus { outline: none; }
   color: var(--accent-deep);
 }
 
-/* 8. Responsive rules ----------------------------------------------------- */
+/* 9. Responsive rules ----------------------------------------------------- */
 
-/* 1000–1359px: Experience spans the top, Education and Contact sit below it;
-   the project chain runs full-width underneath. */
+/* Desktop (≥1360px): two columns — side cards on the left, big circle right.
+   The side column is 250–290px and the circle grows to its full 920–940px. */
+@media (min-width: 1360px) {
+  .orbit {
+    max-width: 940px;
+  }
+}
+
+/* 1000–1359px: cards on top in two columns, full 920px circle below.
+   The circle is only used from 1000px up so its rows stay inside the ring. */
 @media (max-width: 1359px) {
   .workspace {
     grid-template-columns: minmax(0, 1fr);
-    gap: clamp(30px, 4vw, 42px);
+    gap: 34px;
   }
 
   .side-column {
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    column-gap: clamp(26px, 4vw, 46px);
-    row-gap: 26px;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 22px;
     align-items: start;
     width: 100%;
-    max-width: 960px;
+    max-width: 920px;
     margin-inline: auto;
   }
 
+  /* Experience reads first and spans both columns; Education and Contact share the next row. */
   .exp-card {
     grid-column: 1 / -1;
   }
-
-  .projects {
-    max-width: 960px;
-    margin-inline: auto;
-  }
 }
 
-/* ≤ 999px: no pinned deck; the chain is a plain, always-readable timeline. */
+/* ≤ 999px: compact rounded timeline instead of the circle. */
 @media (max-width: 999px) {
   .side-column {
-    max-width: 760px;
+    max-width: 800px;
   }
 
-  .projects {
-    max-width: 760px;
+  .project-chain {
+    --chain-gap: 14px;
+    --stack-dx: 5px;
+    --stack-dy: 7px;
+    --stack-rot: 1.1deg;
+  }
+
+  .projects-status {
+    gap: 10px;
+  }
+
+  .orbit {
+    max-width: 680px;
+    aspect-ratio: auto;
+    padding: 68px 24px 26px;
+    background: rgba(243, 234, 216, 0.46);
+    border: 2.5px solid var(--ink);
+    border-radius: 28px;
+    box-shadow: 6px 6px 0 rgba(43, 33, 24, 0.14);
+  }
+
+  .orbit::before {
+    display: none;
+  }
+
+  .orbit-ring {
+    inset: 7px;
+    border-radius: 20px;
+    border-width: 2px;
+    opacity: 0.3;
+    rotate: 0deg;
+  }
+
+  .projects-bar {
+    top: 20px;
+    left: 24px;
+    right: 24px;
+  }
+
+  .pixel-star {
+    display: none;
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 699px) {
   .side-column {
     grid-template-columns: minmax(0, 1fr);
     gap: 22px;
-    max-width: 600px;
+    max-width: 560px;
   }
 
   .exp-card {
     grid-column: auto;
-  }
-
-  .projects {
-    max-width: 660px;
   }
 
   .footer-note {
@@ -1120,40 +1372,51 @@ main:focus { outline: none; }
   }
 
   .site-header {
-    column-gap: 12px;
-    row-gap: 10px;
+    gap: 8px;
     padding-top: 16px;
-    padding-bottom: 16px;
+    padding-bottom: 10px;
   }
 
   .pet {
     width: 54px;
     padding: 6px;
-  }
-
-  .title-block {
-    flex: 1 1 220px;
+    border-width: 2px;
+    border-radius: 6px;
+    box-shadow: 3px 3px 0 var(--ink);
   }
 
   .site-title {
-    font-size: clamp(25px, 7vw, 34px);
-    line-height: 1.02;
+    font-size: clamp(21px, 6.1vw, 30px);
+    line-height: 0.96;
+  }
+
+  .title-word {
+    display: block;
   }
 
   .tagline {
-    gap: 8px;
+    gap: 6px;
     margin-top: 5px;
-    font-size: 19px;
+    font-size: 20px;
   }
 
   .tagline::before {
-    width: 6px;
-    height: 6px;
+    width: 8px;
+    height: 8px;
+    box-shadow: 1px 1px 0 var(--ink);
   }
 
+  /* Narrower button on phones; text stays 18px uppercase mono. */
   .cv-button {
-    gap: 6px;
-    padding: 5px 0 4px;
+    gap: 5px;
+    padding: 8px 9px 9px;
+    border-width: 2px;
+    border-radius: 5px;
+    box-shadow: 3px 3px 0 var(--accent);
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
   }
 
   .cv-icon {
@@ -1161,95 +1424,108 @@ main:focus { outline: none; }
     height: 16px;
   }
 
-  .workspace {
-    gap: 28px;
-    padding-top: 22px;
-    padding-bottom: 36px;
-  }
-
-  .side-column {
-    gap: 22px;
-  }
-
-  .panel {
-    padding-top: 14px;
-  }
-
-  .panel-head {
-    margin-bottom: 10px;
-  }
-
-  .panel-title {
-    font-size: 29px;
-  }
-
-  .exp-role {
-    font-size: 23px;
-  }
-
-  .exp-points {
-    margin-top: 14px;
-  }
-
-  .edu-name {
-    font-size: 21px;
-  }
-
   .projects-bar {
-    margin-bottom: 18px;
-    padding-top: 12px;
+    top: 18px;
+    left: 20px;
+    right: 20px;
   }
 
   .projects-heading {
-    font-size: 29px;
+    font-size: 18px;
+  }
+
+  .projects-hint {
+    display: none;
+  }
+
+  .orbit {
+    padding: 60px 18px 22px;
+    border-radius: 22px;
+  }
+
+  .orbit-ring {
+    inset: 6px;
+    border-radius: 16px;
   }
 
   .project-chain {
-    --chain-gap: 20px;
+    --chain-gap: 14px;
+    --stack-dx: 5px;
+    --stack-dy: 7px;
+    --stack-rot: 1deg;
   }
 
   .chain-item {
-    grid-template-columns: 32px minmax(0, 1fr);
-    column-gap: 14px;
+    grid-template-columns: 30px minmax(0, 1fr);
+    column-gap: 13px;
   }
 
   .chain-node {
-    width: 32px;
-    height: 32px;
+    width: 30px;
+    height: 30px;
+    border-width: 2px;
+    box-shadow: 2px 2px 0 var(--ink);
+    font-size: 18px;
   }
 
   .chain-connector {
-    left: 10px;
-    top: 34px;
-    height: calc(100% - 34px + var(--chain-gap));
+    left: 11px;
+    top: 33px;
+    height: calc(100% - 33px + var(--chain-gap));
   }
 
   .project {
-    padding-bottom: 14px;
+    padding: 10px 12px 11px;
+    border-width: 2px;
+    border-radius: 5px;
+    box-shadow: 3px 3px 0 rgba(43, 33, 24, 0.18);
   }
 
-  /* Phones: every row follows the same rhythm — title, link, copy, tags. */
+  /* Phones: every row follows the same rhythm — title, link button, copy.
+     No button jumping between inline and wrapped positions. */
   .project-top {
     flex-direction: column;
     align-items: flex-start;
-    gap: 4px;
+    gap: 5px;
   }
 
   .project-title {
-    font-size: 26px;
+    font-size: 22px;
   }
 
   .project-desc {
-    font-size: 20px;
-    line-height: 1.45;
+    font-size: 19px;
+    line-height: 1.38;
   }
 
   .tag-list {
-    gap: 2px 8px;
+    gap: 3px 8px;
+    font-size: 18px;
   }
 
   .tag-list li + li::before {
     margin-right: 8px;
+  }
+
+  .panel-title {
+    font-size: 25px;
+  }
+
+  .panel-title--small {
+    font-size: 23px;
+  }
+
+  .exp-card,
+  .edu-card {
+    padding: 18px 18px 20px;
+  }
+
+  .exp-points {
+    font-size: 18px;
+  }
+
+  .contact-card {
+    padding: 16px 18px 18px;
   }
 
   .footer-inner {
@@ -1258,8 +1534,8 @@ main:focus { outline: none; }
 }
 
 @media (max-width: 420px) {
-  .shell {
-    padding-inline: 18px;
+  .cv-icon {
+    display: none;
   }
 
   .pet {
@@ -1268,409 +1544,113 @@ main:focus { outline: none; }
   }
 
   .site-title {
-    font-size: clamp(22px, 7vw, 28px);
+    font-size: 22px;
   }
 
-  .cv-icon {
-    display: none;
+  .cv-button {
+    padding: 7px 8px 8px;
   }
 
+  /* Compact header for the small phones (keeps the tagline unbroken and
+     lets the button wrap to its own row only when truly needed). The
+     blinking caret is decorative, so it steps aside here. */
   .tagline {
+    gap: 4px;
     font-size: 18px;
   }
 
-  .project-title {
-    font-size: 25px;
-  }
-
-  .chain-item {
-    grid-template-columns: 30px minmax(0, 1fr);
-    column-gap: 12px;
-  }
-
-  .chain-node {
-    width: 30px;
-    height: 30px;
-  }
-
-  .chain-connector {
-    left: 9px;
-    top: 32px;
-    height: calc(100% - 32px + var(--chain-gap));
-  }
-}
-
-/* 9. Pinned scroll-driven project chain ----------------------------------- */
-/* Active only when script.js adds .has-motion on a wide + tall desktop window
-   (1000px x 600px and up) or a tall phone/tablet (360-999px wide, 780px+ tall).
-   The runway is tall; the pin sticks for the scroll distance. script.js maps
-   scroll progress to each next project: it starts tucked behind the previous
-   item (scaled down, lower z-index, fading in), slides out as the page scrolls,
-   and settles below it without overlapping. Earlier items stay in view and
-   dim; only the arriving/current item carries the accent highlight. */
-@media (min-width: 1000px) and (min-height: 600px),
-       (min-width: 360px) and (max-width: 999px) and (min-height: 780px) {
-  html.has-motion .projects-pin {
-    position: sticky;
-    top: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100vh;
-  }
-
-  html.has-motion .orbit {
-    width: min(100%, 900px);
-    height: min(900px, calc(100vh - 24px));
-    margin-inline: auto;
-    padding: clamp(64px, 8.5vh, 92px) clamp(62px, 6.6vw, 108px) clamp(34px, 5vh, 54px);
-    justify-content: center;
-  }
-
-  html.has-motion .orbit-ring {
-    display: block;
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    border: 1px dashed var(--ink-soft);
-    border-radius: 50%;
-    opacity: 0.42;
-    pointer-events: none;
-  }
-
-  html.has-motion .orbit::before {
-    content: "";
-    display: block;
-    position: absolute;
-    inset: 13px;
-    z-index: 0;
-    border: 1px dotted var(--rule-strong);
-    border-radius: 50%;
-    opacity: 0.65;
-    pointer-events: none;
-  }
-
-  html.has-motion .projects-bar {
-    position: absolute;
-    top: clamp(24px, 4.6vh, 48px);
-    left: 15%;
-    right: 15%;
-    z-index: 4;
-    flex-wrap: nowrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 0;
-    padding-top: 0;
-    border-top: 0;
-  }
-
-  html.has-motion .projects-heading {
-    font-family: var(--font-mono);
-    font-size: 18px;
-    font-weight: 500;
-    line-height: 1.2;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--ink-soft);
-  }
-
-  html.has-motion .projects-status {
-    display: flex;
-    align-items: baseline;
-    gap: 14px;
-  }
-
-  html.has-motion .projects-hint {
-    display: block;
-    font-family: var(--font-body);
-    font-size: 19px;
-    line-height: 1.2;
-    color: var(--muted);
-    white-space: nowrap;
-  }
-
-  html.has-motion .project-stage {
-    width: 100%;
-  }
-
-  html.has-motion .project-chain {
-    --chain-gap: 14px;
-  }
-
-  html.has-motion .chain-item {
-    transform-origin: 0 0;
-    background: var(--paper);
-    will-change: transform, opacity;
-  }
-
-  /* Earlier items always sit above later ones, so an arriving item is
-     genuinely hidden behind the previous item before it clears it. */
-  html.has-motion .chain-item:nth-child(1) { z-index: 8; }
-  html.has-motion .chain-item:nth-child(2) { z-index: 7; }
-  html.has-motion .chain-item:nth-child(3) { z-index: 6; }
-  html.has-motion .chain-item:nth-child(4) { z-index: 5; }
-  html.has-motion .chain-item:nth-child(5) { z-index: 4; }
-  html.has-motion .chain-item:nth-child(6) { z-index: 3; }
-
-  /* Paper-coloured backing (identical to the page, no border or shadow) lets
-     the previous item occlude the one emerging behind it. */
-  html.has-motion .project {
-    padding-bottom: 11px;
-    background: var(--paper);
-  }
-
-  html.has-motion .project-title {
-    font-size: clamp(27px, 2.05vw, 30px);
-  }
-
-  html.has-motion .project-desc {
-    margin-top: 4px;
-    font-size: 20px;
-    line-height: 1.42;
-  }
-
-  html.has-motion .tag-list {
-    margin-top: 5px;
-  }
-
-  /* One highlight at a time: the active item is full ink + accent node/link;
-     completed items stay readable but recede. */
-  html.has-motion .chain-item.is-active .chain-node {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--on-accent);
-  }
-
-  html.has-motion .chain-item.is-past .chain-node {
-    background: var(--paper);
-    border-color: var(--rule-strong);
-    color: var(--ink-soft);
-  }
-
-  html.has-motion .chain-item.is-active .project-title {
-    color: var(--ink);
-  }
-
-  html.has-motion .chain-item.is-past .project-title {
-    color: var(--muted);
-  }
-
-  html.has-motion .chain-item.is-past .project-desc {
-    color: var(--muted);
-  }
-
-  html.has-motion .chain-item.is-active .project-link {
-    color: var(--accent-deep);
-    border-color: var(--accent);
-  }
-
-  html.has-motion .chain-item.is-past .project-link {
-    color: var(--muted);
-    border-color: var(--rule);
-  }
-
-  html.has-motion .chain-item.is-past .tag-list,
-  html.has-motion .chain-item.is-past .tag-focus {
-    color: var(--muted);
-  }
-
-  html.has-motion .chain-item:hover .chain-node,
-  html.has-motion .chain-item:focus-within .chain-node {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--on-accent);
-  }
-}
-
-/* Shorter desktop windows (e.g. 1366×768 browser viewport): tighten the
-   vertical rhythm so four items still fit inside the orbit. */
-@media (min-width: 1000px) and (min-height: 600px) and (max-height: 760px) {
-  html.has-motion .orbit {
-    padding: clamp(54px, 7.4vh, 68px) clamp(56px, 5.6vw, 82px) clamp(26px, 4vh, 36px);
-  }
-
-  html.has-motion .projects-bar {
-    top: clamp(20px, 3.6vh, 34px);
-    left: 14%;
-    right: 14%;
-  }
-
-  html.has-motion .project-chain {
-    --chain-gap: 9px;
-  }
-
-  html.has-motion .chain-item {
-    grid-template-columns: 32px minmax(0, 1fr);
-    column-gap: 15px;
-  }
-
-  html.has-motion .chain-node {
-    width: 32px;
-    height: 32px;
-  }
-
-  html.has-motion .chain-connector {
-    left: 10px;
-    top: 34px;
-    height: calc(100% - 34px + var(--chain-gap));
-  }
-
-  html.has-motion .project {
-    padding-bottom: 7px;
-  }
-
-  html.has-motion .project-title {
-    font-size: clamp(25px, 2vw, 28px);
-  }
-
-  html.has-motion .project-desc {
-    margin-top: 3px;
-    font-size: 19px;
-    line-height: 1.38;
-  }
-
-  html.has-motion .tag-list {
-    margin-top: 4px;
-  }
-
-  html.has-motion .projects-hint {
-    font-size: 18px;
-  }
-}
-
-/* Very short desktop windows (600–660px high): last compact step. */
-@media (min-width: 1000px) and (min-height: 600px) and (max-height: 660px) {
-  html.has-motion .orbit {
-    height: calc(100vh - 8px);
-    padding-top: 44px;
-    padding-bottom: 18px;
-  }
-
-  html.has-motion .projects-bar {
-    top: 16px;
-  }
-
-  html.has-motion .project-chain {
-    --chain-gap: 6px;
-  }
-
-  html.has-motion .project {
-    padding-bottom: 5px;
-  }
-
-  html.has-motion .project-desc {
-    font-size: 18px;
-    line-height: 1.36;
-  }
-}
-
-/* Compact deck: tall phones and tablets (360-999px wide, 780px+ tall).
-   script.js gates .has-motion on the same size range. The pinned stage fills
-   the viewport, the circle outline is dropped, and the chain tightens so four
-   projects still fit without dropping any text below 18px. */
-@media (min-width: 360px) and (max-width: 999px) and (min-height: 780px) {
-  html.has-motion .projects-pin {
-    height: 100vh;
-    height: 100svh;
-  }
-
-  html.has-motion .orbit {
-    width: 100%;
-    max-width: 760px;
-    height: 100vh;
-    height: 100svh;
-    padding: clamp(44px, 6.4vh, 58px) 0 8px;
-  }
-
-  html.has-motion .orbit-ring,
-  html.has-motion .orbit::before {
+  .tagline-caret {
     display: none;
   }
 
-  html.has-motion .projects-bar {
-    top: clamp(14px, 2.6vh, 24px);
-    left: 0;
-    right: 0;
-    gap: 8px;
+  .orbit {
+    padding-left: 17px;
+    padding-right: 17px;
   }
 
-  html.has-motion .projects-status {
-    gap: 10px;
+  .projects-bar {
+    left: 16px;
+    right: 16px;
   }
 
-  html.has-motion .projects-hint {
-    font-size: 18px;
+  .projects-heading {
+    letter-spacing: 0.07em;
   }
 
-  html.has-motion .project-chain {
-    --chain-gap: 3px;
+  .edu-name {
+    font-size: 21px;
   }
 
-  html.has-motion .chain-item {
-    grid-template-columns: 26px minmax(0, 1fr);
-    column-gap: 6px;
-  }
-
-  html.has-motion .chain-node {
-    width: 26px;
-    height: 26px;
-  }
-
-  html.has-motion .chain-connector {
-    left: 7px;
-    top: 28px;
-    height: calc(100% - 28px + var(--chain-gap));
-  }
-
-  html.has-motion .project {
-    padding-bottom: 3px;
-  }
-
-  html.has-motion .project-top {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0 8px;
-  }
-
-  html.has-motion .project-title {
-    font-size: clamp(20px, 5.2vw, 27px);
-    line-height: 1.08;
-  }
-
-  html.has-motion .project-link {
-    padding: 0;
-    line-height: 1.2;
-  }
-
-  html.has-motion .project-desc {
-    margin-top: 2px;
-    font-size: clamp(18px, 2.5vw, 20px);
-    line-height: 1.33;
-  }
-
-  html.has-motion .tag-list {
-    margin-top: 2px;
-    gap: 0 6px;
-    font-size: 18px;
-    line-height: 1.22;
-  }
-
-  html.has-motion .tag-list li + li::before {
-    margin-right: 6px;
+  .marks-list li {
+    padding: 5px 8px 6px;
   }
 }
 
-/* Narrow phones in the deck: drop the scroll hint so the bar stays on one line. */
-@media (min-width: 360px) and (max-width: 640px) and (min-height: 780px) {
-  html.has-motion .projects-hint {
-    display: none;
+/* 10. Stack-unfold deck --------------------------------------------------- */
+/* script.js adds classes to <html> while the stack deck is active:
+     .has-deck   the project list is driven by the custom properties below
+     .deck-pin   desktop / tall window: sticky stage inside a tall runway
+     .deck-scrub narrow or short windows: stage scrolls normally and progress
+                 follows its trip through the viewport
+   Only transforms, opacity and z-index move, so layout heights never jump.
+
+   Waiting layers show only their card edge (paper + ink border + shadow).
+   Their text, links and nodes stay out of the tab order and accessibility tree
+   until the layer starts to unfold. */
+
+html.has-deck .projects-runway {
+  position: relative;
+}
+
+html.deck-pin .projects-pin {
+  position: sticky;
+  top: var(--pin-top, 8px);
+  z-index: 5;
+}
+
+/* While pinned, fit the whole circle inside the viewport height so the ring
+   never runs off the bottom of the screen. */
+html.deck-pin .orbit {
+  max-width: min(920px, calc(100vh - 24px));
+}
+
+@media (min-width: 1360px) {
+  html.deck-pin .orbit {
+    max-width: min(940px, calc(100vh - 24px));
   }
 }
 
-/* 10. Reduced motion & print ---------------------------------------------- */
+html.has-deck .project {
+  transform:
+    translate3d(var(--tx, 0px), var(--ty, 0px), 0)
+    rotate(var(--rot, 0deg))
+    scale(var(--scale, 1));
+  will-change: transform;
+}
+
+html.has-deck .project > * {
+  opacity: var(--layer-content, 1);
+}
+
+html.has-deck .chain-item.is-stacked {
+  pointer-events: none;
+}
+
+html.has-deck .chain-item.is-stacked .project > * {
+  visibility: hidden;
+}
+
+html.has-deck .chain-node {
+  opacity: var(--node, 1);
+  transform: scale(var(--node-scale, 1));
+}
+
+html.has-deck .chain-connector {
+  opacity: calc(var(--conn, 0) * 0.72);
+  transform: scaleY(var(--conn, 0));
+}
+
+/* 11. Reduced motion & print --------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -1686,7 +1666,7 @@ main:focus { outline: none; }
     transition-delay: 0ms !important;
   }
 
-  /* No blink / bobbing: eyes stay open until the static happy state takes over. */
+  /* No blink / bobbing; eyes stay open until the static happy state takes over. */
   .pet-eye-open,
   .pet-eye-closed {
     animation: none !important;
@@ -1700,8 +1680,38 @@ main:focus { outline: none; }
     opacity: 0;
   }
 
+  .tagline-caret {
+    animation: none !important;
+    opacity: 1;
+  }
+
   .hint-arrow {
     animation: none !important;
+  }
+
+  /* Belt and braces: with reduced motion script.js never enables the deck,
+     so every layer simply sits flat in the plain vertical chain. */
+  html.has-deck .project {
+    transform: none !important;
+  }
+
+  html.has-deck .chain-node {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  html.has-deck .chain-connector {
+    opacity: 0.72 !important;
+    transform: none !important;
+  }
+
+  html.has-deck .project > * {
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+
+  html.has-deck .chain-item.is-stacked {
+    pointer-events: auto;
   }
 }
 
@@ -1710,9 +1720,9 @@ main:focus { outline: none; }
   .skip-link,
   .pet,
   .cv-button,
-  .projects-status,
-  .orbit-ring,
-  .orbit::before {
+  .pixel-star,
+  .projects-hint,
+  .projects-count {
     display: none !important;
   }
 
@@ -1722,44 +1732,27 @@ main:focus { outline: none; }
     font-size: 12pt;
   }
 
-  .panel {
-    border-color: #999;
+  .panel,
+  .orbit {
+    box-shadow: none;
   }
 
-  html.has-motion .projects-runway {
-    height: auto !important;
-  }
-
-  html.has-motion .projects-pin {
-    position: static;
-    display: block;
-    height: auto;
-  }
-
-  html.has-motion .orbit {
-    display: block;
-    width: auto;
-    height: auto;
-    padding: 0;
-  }
-
-  html.has-motion .projects-bar {
-    position: static;
-    margin-bottom: 12px;
-  }
-
-  html.has-motion .chain-item {
-    opacity: 1 !important;
-    visibility: visible !important;
+  html.has-deck .project {
     transform: none !important;
   }
 
-  html.has-motion .chain-connector {
+  html.has-deck .chain-node {
     opacity: 1 !important;
+    transform: none !important;
   }
 
-  html.has-motion .chain-connector path {
-    stroke-dasharray: none !important;
-    stroke-dashoffset: 0 !important;
+  html.has-deck .chain-connector {
+    opacity: 0.72 !important;
+    transform: none !important;
+  }
+
+  html.has-deck .project > * {
+    opacity: 1 !important;
+    visibility: visible !important;
   }
 }

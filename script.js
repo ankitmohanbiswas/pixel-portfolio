@@ -1,16 +1,29 @@
 /* ==========================================================================
-   Ankit Mohan Biswas — Magnum Opus
+   Ankit Mohan Biswas — pixel-art notebook portfolio
    --------------------------------------------------------------------------
    Vanilla JavaScript only. No dependencies, no build step.
 
    1. Capybara pet: idle blink is pure CSS; this adds a replayable happy burst
       on click / tap / Enter / Space (hover and keyboard focus are pure CSS).
-   2. Project chain: on wide, tall desktop windows and tall phones/tablets, a
-      pinned scroll-driven sequence. Opening shows only project 01. As the
-      page scrolls, each next project emerges from behind the previous item,
-      settles below it without overlapping, and becomes the single highlighted
-      item. Earlier projects stay visible. Short windows, tiny phones, reduced
-      motion and no-JS get the plain vertical chain with every project readable.
+   2. Parallax: the pixel stars and the orbit ring drift while scrolling.
+      All transforms are vertical (or rotation), so they never cause sideways
+      scrolling.
+   3. Stack-unfold project chain: the projects start as a stack of index-card
+      layers, project 01 at the front and the others peeking out behind it.
+      As the page scrolls, the waiting layers peel out one at a time, swing
+      down and settle into a vertical chain (numbered nodes + squiggles).
+      Only one layer moves at a time and settled layers never overlap.
+
+      Two deck modes, chosen from the viewport:
+      - pin   (desktops ≥ 1000 × 880 px, or tall tablets where the compact
+              panel fits whole): the orbit sticks inside a tall runway so the
+              whole stack-to-chain sequence plays in place.
+      - scrub (narrow or short windows): the rounded orbit scrolls normally
+              and progress follows its trip through the viewport.
+
+      With JavaScript disabled — or with prefers-reduced-motion: reduce —
+      no deck class is added and every project is a plain visible card in the
+      vertical chain. Forced colors / print also fall back via CSS.
    ========================================================================== */
 
 (function () {
@@ -18,14 +31,49 @@
 
   var root = document.documentElement;
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var compactQuery = window.matchMedia('(max-width: 999px)');
-  var deckQuery = window.matchMedia(
-    '(min-width: 1000px) and (min-height: 600px), ' +
-    '(min-width: 360px) and (max-width: 999px) and (min-height: 780px)'
-  );
+
+  function clamp(value, min, max) {
+    return Math.min(max, Math.max(min, value));
+  }
+
+  function getScrollY() {
+    return window.pageYOffset || root.scrollTop || 0;
+  }
+
+  function pad2(number) {
+    return number < 10 ? '0' + number : String(number);
+  }
+
+  function smoothstep(edge0, edge1, x) {
+    var t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
+    return t * t * (3 - 2 * t);
+  }
+
+  function easeInOutCubic(t) {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  }
+
+  /* Inverse of easeInOutCubic (monotonic on 0..1): which raw progress lands
+     the eased value on `target`? Used to time text/nodes with emergence. */
+  function rawForEase(target) {
+    var lo = 0;
+    var hi = 1;
+    for (var i = 0; i < 18; i++) {
+      var mid = (lo + hi) / 2;
+      if (easeInOutCubic(mid) < target) {
+        lo = mid;
+      } else {
+        hi = mid;
+      }
+    }
+    return (lo + hi) / 2;
+  }
 
   /* ------------------------------------------------------------------------
      1. Capybara pet
+     Hover / keyboard focus / :active are styled in CSS. A click (mouse,
+     touch tap, Enter or Space on the focused button) adds .is-happy for a
+     moment so the reaction also plays after a quick tap and can replay.
      ------------------------------------------------------------------------ */
   var pet = document.getElementById('pet');
 
@@ -35,7 +83,7 @@
     var wakePet = function () {
       window.clearTimeout(petTimer);
       pet.classList.remove('is-happy');
-      // Force a reflow so removing and re-adding the class restarts the
+      // Force a reflow so removing and re-adding the class restarts the CSS
       // animations when the pet is pressed repeatedly.
       void pet.offsetWidth;
       pet.classList.add('is-happy');
@@ -56,323 +104,540 @@
   }
 
   /* ------------------------------------------------------------------------
-     2. Project chain deck
+     2. Parallax (pixel stars + orbit ring)
      ------------------------------------------------------------------------ */
-  var runway = document.getElementById('projects-runway');
+  var parallaxItems = Array.prototype.slice.call(document.querySelectorAll('[data-parallax]'));
+  var orbit = document.getElementById('orbit');
+  var ring = document.querySelector('.orbit-ring');
+
+  var PARALLAX_STRENGTH = 20; // px at the top/bottom of the viewport for factor 1
+  var MAX_PARALLAX = 42;      // px safety cap
+  var RING_ROTATION = 9;      // degrees across the full viewport pass
+
+  var parallaxRaf = 0;
+  var parallaxBases = [];
+  var isMotionOn = false;
+
+  /* Natural document top of the orbit, even while #projects-pin is stuck.
+     Measured from the non-sticky runway so remeasuring mid-scroll never
+     shifts the parallax origin. */
+  function getOrbitDocTop() {
+    if (!orbit) return 0;
+    if (runway) {
+      return runway.getBoundingClientRect().top + getScrollY() + orbit.offsetTop;
+    }
+    return orbit.getBoundingClientRect().top + getScrollY();
+  }
+
+  /* Measure each element's untransformed centre in document coordinates. */
+  function measureParallax() {
+    parallaxItems = Array.prototype.slice.call(document.querySelectorAll('[data-parallax]'));
+    var orbitRect = orbit ? orbit.getBoundingClientRect() : null;
+    var orbitTopDoc = getOrbitDocTop();
+
+    parallaxBases = parallaxItems.map(function (el) {
+      el.style.removeProperty('--parallax-y');
+      var rect = el.getBoundingClientRect();
+      // Stars live inside the orbit, so their offset from its current on-screen
+      // top stays correct even when the orbit is pinned.
+      var relativeTop = orbitRect ? rect.top - orbitRect.top : 0;
+      return {
+        el: el,
+        center: orbitTopDoc + relativeTop + rect.height / 2,
+        factor: parseFloat(el.getAttribute('data-parallax')) || 0
+      };
+    });
+    if (orbit) {
+      orbit.style.removeProperty('--orbit-rot');
+      parallaxBases.orbit = {
+        center: orbitTopDoc + orbit.offsetHeight / 2
+      };
+    }
+  }
+
+  /* Apply parallax for the current scroll position. Reads/writes are batched. */
+  function paintParallax() {
+    parallaxRaf = 0;
+    if (!isMotionOn) return;
+
+    var scrollY = getScrollY();
+    var viewportH = window.innerHeight || root.clientHeight;
+
+    for (var i = 0; i < parallaxBases.length; i++) {
+      var item = parallaxBases[i];
+      var offset = (item.center - scrollY - viewportH / 2) / viewportH; // -1..1 approx
+      var y = clamp(-offset * PARALLAX_STRENGTH * item.factor, -MAX_PARALLAX, MAX_PARALLAX);
+      item.el.style.setProperty('--parallax-y', y.toFixed(2) + 'px');
+    }
+
+    if (ring && parallaxBases.orbit) {
+      var orbitOffset = (parallaxBases.orbit.center - scrollY - viewportH / 2) / viewportH;
+      var rotation = clamp(-orbitOffset * RING_ROTATION, -RING_ROTATION, RING_ROTATION);
+      ring.style.setProperty('--orbit-rot', rotation.toFixed(2) + 'deg');
+    }
+  }
+
+  function requestParallax() {
+    if (!isMotionOn || parallaxRaf) return;
+    parallaxRaf = window.requestAnimationFrame(paintParallax);
+  }
+
+  function clearParallaxStyles() {
+    parallaxItems.forEach(function (el) {
+      el.style.removeProperty('--parallax-y');
+    });
+    if (ring) ring.style.removeProperty('--orbit-rot');
+  }
+
+  /* ------------------------------------------------------------------------
+     3. Stack-unfold project chain
+     ------------------------------------------------------------------------ */
   var chain = document.querySelector('.project-chain');
+  var items = chain ? Array.prototype.slice.call(chain.querySelectorAll('.chain-item')) : [];
+  var runway = document.getElementById('projects-runway');
+  var pin = document.getElementById('projects-pin');
   var currentEl = document.getElementById('project-current');
   var totalEl = document.getElementById('project-total');
-  var hintTextEl = document.querySelector('.hint-text');
-  var items = chain ? Array.prototype.slice.call(chain.children).filter(function (el) {
-    return el.classList && el.classList.contains('chain-item');
-  }) : [];
-  var connectors = items.map(function (item) {
-    return item.querySelector('.chain-connector path');
-  });
 
-  var motionOn = false;
-  var slots = [];
-  var enterDist = [];
-  var clearAt = [];
-  var connectorHeights = [];
-  var runwayTop = 0;
-  var runwaySpan = 1;
+  /* Tuning ---------------------------------------------------------------- */
+  var PIN_MIN_W = 1000;       // px — desktop pin only on wide windows
+  var PIN_MIN_H = 880;        // px — ...and only when the circle fits vertically
+  var COMPACT_PIN_MIN_H = 860; // tall tablets: pin the compact panel if it fits whole
+  var PIN_TRAVEL_VH = 1.9;    // scroll runway added while pinned (× viewport height)
+  var SCRUB_START_VH = 0.5;   // scrub mode: progress 0 once the orbit's top reaches here
+  var SCRUB_END_VH = 0.88;    // ...and 1 once its bottom rises to here
+  var SCRUB_MIN_TRAVEL_VH = 0.9; // ...but never unfold in less than this much scroll
+  var STEP_LEAD = 0.08;       // progress share before the first layer moves
+  var STEP_TAIL = 0.06;       // progress share held after the last layer lands
+  var STEP_DUTY = 0.72;       // share of each phase spent moving (rest = settle beat)
+  var STACK_SHRINK = 0.016;   // each further-back layer is 1.6% smaller
+  var LANDING_WOBBLE = 1.2;   // degrees of settle wobble as a layer lands
+
+  var reduceMq = reduceMotion;
+
+  var deckOn = false;
+  var activeMode = '';        // 'pin' | 'scrub'
+  var geo = null;             // measured geometry: [{ card, node, connector, ... }]
+  var progressStart = 0;      // scrollY at which progress is 0
+  var progressTravel = 1;     // px of scroll for progress 0 → 1
   var targetP = 0;
-  var currentP = 0;
-  var rafId = 0;
-  var lastTs = 0;
-  var resizeRaf = 0;
-  var activeIndex = -1;
+  var displayP = 0;
+  var deckRaf = 0;
+  var deckLastTs = 0;
+  var deckActive = -1;
+  var deckCounter = '';
 
-  var STEP_VH = 0.78;       // scroll distance per project, in viewport heights (desktop)
-  var COMPACT_STEP_VH = 0.6; // same, on phones/tablets: a shorter runway feels lighter
-  var SCROLL_USE = 0.88;     // reveal over 88% of the pinned distance; rest is a hold
-  var BEHIND = 28;          // px of each incoming project that starts tucked behind the previous one
+  var ITEM_PROPS = [
+    '--tx', '--ty', '--rot', '--scale',
+    '--layer-content', '--layer-z',
+    '--node', '--node-scale', '--conn'
+  ];
 
-  function clamp(value, min, max) {
-    return Math.min(max, Math.max(min, value));
+  function getMode() {
+    var vw = window.innerWidth || root.clientWidth;
+    var vh = window.innerHeight || root.clientHeight;
+    if (vw >= PIN_MIN_W && vh >= PIN_MIN_H) return 'pin';
+    // Tall tablets: the compact rounded panel pins too when it fits whole.
+    if (orbit && vh >= COMPACT_PIN_MIN_H && orbit.offsetHeight <= vh - 24) return 'pin';
+    return 'scrub';
   }
 
-  function easeOutCubic(t) {
-    return 1 - Math.pow(1 - t, 3);
-  }
-
-  function pad2(n) {
-    return (n < 10 ? '0' : '') + n;
-  }
-
-  function clearItem(item) {
-    item.style.transform = '';
-    item.style.opacity = '';
-    item.style.visibility = '';
-    item.style.zIndex = '';
+  /* One unfold window per layer after 01, laid out back to back across the
+     progress range with a small hold at each end. */
+  function stepWindow(layerIndex) {
+    var steps = Math.max(1, items.length - 1);
+    var phase = (1 - STEP_LEAD - STEP_TAIL) / steps;
+    var start = STEP_LEAD + (layerIndex - 1) * phase;
+    return { start: start, dur: phase * STEP_DUTY };
   }
 
   function clearDeckStyles() {
+    if (runway) runway.style.removeProperty('height');
+    if (pin) pin.style.removeProperty('--pin-top');
     items.forEach(function (item) {
-      clearItem(item);
-      item.classList.remove('is-active', 'is-past');
+      item.classList.remove('is-stacked', 'is-current');
+      ITEM_PROPS.forEach(function (prop) {
+        item.style.removeProperty(prop);
+      });
     });
-    connectors.forEach(function (path) {
-      if (!path) return;
-      path.style.strokeDasharray = '';
-      path.style.strokeDashoffset = '';
-      if (path.parentNode) path.parentNode.style.opacity = '';
-    });
-    if (runway) runway.style.height = '';
-    if (hintTextEl) hintTextEl.textContent = 'scroll to read';
   }
 
-  /* Measure the natural (untransformed) slot of each item and reserve the
-     scroll runway. Inline transforms do not affect offsetTop / offsetHeight. */
-  function measureDeck() {
-    if (!motionOn || !runway) return;
-
-    items.forEach(clearItem);
-
-    /* Measure in fractional pixels: rounded offsetTop/offsetHeight can be off
-       by a pixel, which is enough to clip an opaque item against the previous. */
-    var rects = items.map(function (item) {
-      var r = item.getBoundingClientRect();
-      return { top: r.top, bottom: r.bottom, height: r.height };
-    });
-    slots = rects;
-
-    connectorHeights = connectors.map(function (path) {
-      return path && path.parentNode ? path.parentNode.getBoundingClientRect().height : 0;
-    });
-
-    /* Earlier items paint above later ones. Computed here (after clearItem and
-       measuring) so it survives resizes and works for any number of projects. */
-    items.forEach(function (item, index) {
-      item.style.zIndex = String(items.length - index + 1);
-    });
-
-    /* How far each incoming item travels to clear the previous one: the natural
-       gap between their slots plus BEHIND pixels that start underneath it. */
-    enterDist = [];
-    clearAt = [];
-    for (var k = 0; k < items.length; k++) {
-      if (k === 0) {
-        enterDist.push(0);
-        clearAt.push(0);
-        continue;
-      }
-      var gap = Math.max(0, rects[k].top - rects[k - 1].bottom);
-      var dist = gap + BEHIND;
-      enterDist.push(dist);
-      /* The share of this item's travel spent overlapping the previous item
-         (y = -dist * (1 - easeOutCubic(raw)) clears when |y| = gap). */
-      clearAt.push(dist > gap ? 1 - Math.cbrt(gap / dist) : 0);
+  /* Measure natural card geometry (transforms do not affect offsetTop/Left,
+     offsetWidth or offsetHeight) and the stack offsets read from CSS. */
+  function measureGeometry() {
+    if (!chain || !orbit || !items.length) {
+      geo = null;
+      return;
     }
 
-    var vh = window.innerHeight;
-    var steps = Math.max(1, items.length - 1);
-    var stepVh = compactQuery.matches ? COMPACT_STEP_VH : STEP_VH;
-    var extra = Math.round(steps * stepVh * vh);
+    var chainStyle = window.getComputedStyle(chain);
+    var stackDx = parseFloat(chainStyle.getPropertyValue('--stack-dx')) || 8;
+    var stackDy = parseFloat(chainStyle.getPropertyValue('--stack-dy')) || 9;
+    var stackRot = parseFloat(chainStyle.getPropertyValue('--stack-rot'));
+    if (isNaN(stackRot)) stackRot = 1.6;
+    var arcX = (window.innerWidth || root.clientWidth) < PIN_MIN_W ? 9 : 14;
 
-    runway.style.height = (vh + extra) + 'px';
-    runwayTop = runway.getBoundingClientRect().top + window.pageYOffset;
-    runwaySpan = Math.max(1, runway.offsetHeight - vh);
+    var measured = [];
+    for (var i = 0; i < items.length; i++) {
+      var item = items[i];
+      var card = item.querySelector('.project');
+      if (!card) {
+        geo = null;
+        return;
+      }
+      var left = item.offsetLeft + card.offsetLeft;
+      var top = item.offsetTop + card.offsetTop;
+      var width = card.offsetWidth;
+      var height = card.offsetHeight;
+      measured.push({
+        card: card,
+        node: item.querySelector('.chain-node'),
+        connector: item.querySelector('.chain-connector'),
+        left: left,
+        top: top,
+        width: width,
+        height: height,
+        cx: left + width / 2,
+        cy: top + height / 2
+      });
+    }
+
+    var base = measured[0];
+    var rotPattern = [1, -0.8, 1.25, -1.05, 1.15];
+
+    for (var k = 1; k < measured.length; k++) {
+      var g = measured[k];
+      g.tx0 = base.cx + stackDx * k - g.cx;               // tucked behind card 01, peeking right
+      g.ty0 = base.cy + stackDy * k - g.cy;               // ...and down
+      g.rot0 = stackRot * rotPattern[(k - 1) % rotPattern.length];
+      g.scale0 = 1 - STACK_SHRINK * k;
+      g.arc = arcX;
+
+      // When does this layer's top edge clear the card above it? Until then it
+      // is sliding underneath that settled card. The moment it clears is when
+      // the highlight, node and counter hand over to this layer. The node starts
+      // stamping in just before that, so it is always visible when highlighted.
+      var stackTop = (base.cy + stackDy * k) - g.height / 2;
+      var prev = measured[k - 1];
+      var prevBottom = prev.top + prev.height;
+      var travel = g.top - stackTop;
+      var clearFrac = travel > 1 ? (prevBottom - stackTop) / travel : 0.5;
+      g.clearRaw = rawForEase(clamp(clearFrac, 0.05, 0.985));
+      g.switchRaw = Math.max(g.clearRaw, 0.86);
+      g.nodeFrom = g.switchRaw - 0.24;
+    }
+
+    geo = measured;
   }
 
-  function targetFromScroll() {
-    var y = window.pageYOffset || window.scrollY || 0;
-    var p = clamp((y - runwayTop) / (runwaySpan * SCROLL_USE), 0, 1);
-    /* Snap the ends so a sub-pixel offset never starts revealing project 02. */
-    if (p < 0.0008) return 0;
-    if (p > 0.9992) return 1;
-    return p;
+  function readTarget() {
+    if (!deckOn) return 0;
+    return clamp((getScrollY() - progressStart) / progressTravel, 0, 1);
   }
 
-  function renderDeck(progress) {
-    if (!slots.length) return;
+  /* Lay out the runway (pin mode) or the scroll window (scrub mode), then
+     measure cards. Sticky offsets and scrub bounds both come from layout. */
+  function measureDeck() {
+    if (!orbit || !runway || !pin) return;
+
+    var vh = window.innerHeight || root.clientHeight;
+
+    if (activeMode === 'pin') {
+      var orbitH = orbit.offsetHeight;
+      var pinTop = Math.max(8, Math.min(28, Math.round((vh - orbitH) / 2)));
+      var travel = Math.max(240, Math.round(vh * PIN_TRAVEL_VH));
+
+      pin.style.setProperty('--pin-top', pinTop + 'px');
+      runway.style.height = (orbitH + travel) + 'px';
+
+      var runwayTopDoc = runway.getBoundingClientRect().top + getScrollY();
+      progressStart = runwayTopDoc - pinTop;
+      progressTravel = travel;
+    } else {
+      runway.style.removeProperty('height');
+      pin.style.removeProperty('--pin-top');
+
+      var orbitRect = orbit.getBoundingClientRect();
+      var topDoc = orbitRect.top + getScrollY();
+      var h = orbit.offsetHeight;
+      var maxScroll = Math.max(0, root.scrollHeight - vh);
+
+      // Stack stays put while the orbit's top is still below the middle of the
+      // viewport; it then unfolds as the orbit travels up and its bottom nears
+      // the lower edge. A short window gets a minimum scroll distance (down to
+      // the end of the page) so all three layers still play at a readable pace.
+      var a = Math.max(0, topDoc - vh * SCRUB_START_VH);
+      var b = topDoc + h - vh * SCRUB_END_VH;
+      a = Math.min(a, maxScroll);
+      b = Math.min(b, maxScroll);
+
+      var minTravel = vh * SCRUB_MIN_TRAVEL_VH;
+      if (b - a < minTravel) {
+        b = Math.min(maxScroll, a + minTravel);
+        if (b - a < minTravel) a = Math.max(0, b - minTravel);
+      }
+
+      progressStart = a;
+      progressTravel = Math.max(1, b - a);
+    }
+
+    measureGeometry();
+  }
+
+  function paintDeck(p) {
+    if (!geo || !items.length) return;
 
     var n = items.length;
-    var steps = Math.max(1, n - 1);
-    var scaled = progress * steps;
+    var raws = [1]; // layer 01 never unfolds
 
-    /* Switch the highlight exactly when the incoming item has cleared the
-       previous one, so the active item is never tucked underneath it. */
-    var active = 0;
-    for (var a = 1; a < n; a++) {
-      if (scaled >= (a - 1) + (clearAt[a] || 0)) active = a;
+    for (var k = 1; k < n; k++) {
+      var win = stepWindow(k);
+      raws[k] = clamp((p - win.start) / win.dur, 0, 1);
     }
 
-    if (active !== activeIndex) {
-      activeIndex = active;
-      for (var c = 0; c < n; c++) {
-        items[c].classList.toggle('is-active', c === active);
-        items[c].classList.toggle('is-past', c < active);
-      }
-      if (currentEl) currentEl.textContent = pad2(active + 1);
-    }
-
-    if (hintTextEl) {
-      var hintLabel = progress >= 0.999 ? 'scroll on' : 'scroll to read';
-      if (hintTextEl.textContent !== hintLabel) hintTextEl.textContent = hintLabel;
-    }
+    var activeIndex = 0;
 
     for (var i = 0; i < n; i++) {
       var item = items[i];
-      var raw = i === 0 ? 1 : clamp(scaled - (i - 1), 0, 1);
-      var eased = easeOutCubic(raw);
-      var dist = enterDist[i] || 0;
-      var y = i === 0 ? 0 : -dist * (1 - eased);
-      var scale = i === 0 ? 1 : 0.94 + 0.06 * eased;
-      var overlapShare = clearAt[i] || 0.0001;
-      var opacity = i === 0 ? 1 : Math.min(1, raw / overlapShare);
-      var visible = raw > 0.003;
+      var g = geo[i];
+      var raw = raws[i];
+      var nextRaw = i + 1 < n ? raws[i + 1] : 0;
 
-      item.style.visibility = visible ? 'visible' : 'hidden';
-      item.style.opacity = visible ? opacity.toFixed(3) : '0';
-      item.style.transform = (y === 0 && scale === 1)
-        ? 'translate3d(0, 0, 0)'
-        : 'translate3d(0, ' + y.toFixed(2) + 'px, 0) scale(' + scale.toFixed(4) + ')';
+      var nextGeo = i + 1 < n ? geo[i + 1] : null;
 
-      var path = connectors[i];
-      if (path) {
-        var linkRaw = i + 1 < n ? clamp(scaled - i, 0, 1) : 0;
-        var linkEased = easeOutCubic(linkRaw);
-        var linkLen = connectorHeights[i] || 1;
-        var nextDist = enterDist[i + 1] || 0;
-        /* Keep the tip of the squiggle on the arriving node as it moves. */
-        var linkFrac = clamp(1 - (nextDist * (1 - linkEased)) / linkLen, 0, 1);
-        path.style.strokeDasharray = '1';
-        path.style.strokeDashoffset = (1 - linkFrac).toFixed(4);
-        if (path.parentNode) {
-          path.parentNode.style.opacity = linkRaw > 0.0005
-            ? (0.72 * Math.min(1, linkRaw / 0.08)).toFixed(2)
-            : '0';
+      // Connector i belongs to the layer below: it draws in as that layer
+      // emerges from under its predecessor and lands in its slot.
+      var conn = nextGeo ? smoothstep(Math.min(0.9, nextGeo.clearRaw + 0.02), 0.99, nextRaw) : 0;
+      item.style.setProperty('--conn', conn.toFixed(3));
+
+      if (i === 0) {
+        item.style.setProperty('--tx', '0px');
+        item.style.setProperty('--ty', '0px');
+        item.style.setProperty('--rot', '0deg');
+        item.style.setProperty('--scale', '1');
+        item.style.setProperty('--layer-content', '1');
+        item.style.setProperty('--layer-z', '30');
+        item.style.setProperty('--node', '1');
+        item.style.setProperty('--node-scale', '1');
+        item.classList.remove('is-stacked');
+      } else {
+        var e = easeInOutCubic(raw);
+
+        // Arc gently to the right as the layer leaves the stack, then drop
+        // vertically into its slot and straighten out with a small wobble.
+        var tx = g.tx0 * (1 - e) + g.arc * Math.sin(Math.PI * e);
+        var ty = g.ty0 * (1 - e);
+        var rot = g.rot0 * (1 - e) + LANDING_WOBBLE * Math.sin(Math.PI * 2 * e) * (1 - e);
+        var scale = g.scale0 + (1 - g.scale0) * e;
+
+        // The text is already printed on the card and slides out with it from
+        // under the layer above (that layer occludes the covered part). It
+        // fades in right at the start of the move, never leaving a big blank
+        // card peeking out of the stack.
+        var content = smoothstep(0.04, 0.32, raw);
+        var node = smoothstep(g.nodeFrom, g.switchRaw, raw);
+        var stacked = raw <= 0;
+
+        // Z-order: card 01 stays in front of the waiting stack; settled cards
+        // sit in the middle; a moving layer slides *behind* settled cards and
+        // tucks in above the ones still waiting.
+        var layerZ = 10;
+        if (stacked) {
+          layerZ = 10 - i;
+        } else if (raw >= 1) {
+          layerZ = 20;
         }
+
+        item.style.setProperty('--tx', tx.toFixed(2) + 'px');
+        item.style.setProperty('--ty', ty.toFixed(2) + 'px');
+        item.style.setProperty('--rot', rot.toFixed(3) + 'deg');
+        item.style.setProperty('--scale', scale.toFixed(4));
+        item.style.setProperty('--layer-content', content.toFixed(3));
+        item.style.setProperty('--layer-z', String(layerZ));
+        item.style.setProperty('--node', node.toFixed(3));
+        item.style.setProperty('--node-scale', (0.5 + 0.5 * node).toFixed(3));
+        item.classList.toggle('is-stacked', stacked);
+
+        if (raw >= g.switchRaw) activeIndex = i;
       }
+    }
+
+    if (activeIndex !== deckActive) {
+      for (var j = 0; j < n; j++) {
+        items[j].classList.toggle('is-current', j === activeIndex);
+      }
+      deckActive = activeIndex;
+    }
+
+    var counter = pad2(activeIndex + 1);
+    if (currentEl && counter !== deckCounter) {
+      currentEl.textContent = counter;
+      deckCounter = counter;
     }
   }
 
-  function tick(ts) {
-    rafId = 0;
-    if (!motionOn) return;
+  /* Ease the painted progress toward the scroll target so jumps (keyboard
+     PageDown, anchor landings, fast wheel flicks) play as one smooth unfold. */
+  function deckTick(ts) {
+    deckRaf = 0;
+    if (!deckOn) return;
 
-    var dt = lastTs ? Math.min(50, Math.max(1, ts - lastTs)) : 16;
-    lastTs = ts;
+    targetP = readTarget();
 
-    var diff = targetP - currentP;
-    if (Math.abs(diff) < 0.0004) {
-      currentP = targetP;
-    } else {
-      // Time-based easing: smooth, frame-rate independent, quick to settle.
-      currentP += diff * (1 - Math.exp(-dt / 85));
+    if (!deckLastTs) {
+      deckLastTs = ts - 16.67;
+    }
+    var dt = clamp(ts - deckLastTs, 8, 50);
+    deckLastTs = ts;
+
+    var diff = targetP - displayP;
+    if (Math.abs(diff) < 0.0005) {
+      displayP = targetP;
+      paintDeck(displayP);
+      deckLastTs = 0;
+      return;
     }
 
-    renderDeck(currentP);
+    var follow = 1 - Math.pow(1 - 0.18, dt / 16.67);
+    displayP += diff * follow;
+    paintDeck(displayP);
 
-    if (currentP !== targetP) {
-      rafId = window.requestAnimationFrame(tick);
+    deckRaf = window.requestAnimationFrame(deckTick);
+  }
+
+  function queueDeckFrame() {
+    if (!deckOn || deckRaf) return;
+    deckLastTs = 0;
+    deckRaf = window.requestAnimationFrame(deckTick);
+  }
+
+  /* Re-check the mode, re-measure and snap to the current scroll position. */
+  function syncDeck() {
+    if (!deckOn) return;
+
+    var mode = getMode();
+    if (mode !== activeMode) {
+      root.classList.remove('deck-pin', 'deck-scrub');
+      runway.style.removeProperty('height');
+      pin.style.removeProperty('--pin-top');
+      activeMode = mode;
+      root.classList.add(mode === 'pin' ? 'deck-pin' : 'deck-scrub');
+    }
+
+    if (deckRaf) {
+      window.cancelAnimationFrame(deckRaf);
+      deckRaf = 0;
+    }
+    deckLastTs = 0;
+
+    measureDeck();
+
+    targetP = readTarget();
+    displayP = targetP;
+    deckActive = -1; // force the highlight + counter to repaint
+    deckCounter = '';
+    paintDeck(displayP);
+  }
+
+  function enableDeck() {
+    if (deckOn || !chain || !orbit || !runway || !pin || items.length < 2) return;
+    deckOn = true;
+    activeMode = '';
+    root.classList.add('has-deck');
+    syncDeck();
+  }
+
+  function disableDeck() {
+    if (!deckOn) return;
+    deckOn = false;
+    if (deckRaf) {
+      window.cancelAnimationFrame(deckRaf);
+      deckRaf = 0;
+    }
+    deckLastTs = 0;
+    root.classList.remove('has-deck', 'deck-pin', 'deck-scrub');
+    clearDeckStyles();
+    geo = null;
+    activeMode = '';
+    deckActive = -1;
+    deckCounter = '';
+    targetP = 0;
+    displayP = 0;
+    if (currentEl) currentEl.textContent = '01';
+  }
+
+  if (totalEl) totalEl.textContent = pad2(items.length);
+
+  /* ------------------------------------------------------------------------
+     Motion on / off + events
+     ------------------------------------------------------------------------ */
+  function enableMotion() {
+    if (isMotionOn) return;
+    isMotionOn = true;
+    measureParallax();
+    paintParallax();
+    enableDeck();
+  }
+
+  function disableMotion() {
+    isMotionOn = false;
+    if (parallaxRaf) {
+      window.cancelAnimationFrame(parallaxRaf);
+      parallaxRaf = 0;
+    }
+    clearParallaxStyles();
+    disableDeck();
+  }
+
+  function syncMotionPreference() {
+    if (reduceMq.matches) {
+      disableMotion();
     } else {
-      lastTs = 0;
+      enableMotion();
     }
   }
 
   function onScroll() {
-    if (!motionOn) return;
-    targetP = targetFromScroll();
-    if (!rafId) {
-      lastTs = 0;
-      rafId = window.requestAnimationFrame(tick);
-    }
+    if (isMotionOn) requestParallax();
+    if (deckOn) queueDeckFrame();
   }
 
-  function prepareConnectors() {
-    connectors.forEach(function (path) {
-      if (path) path.setAttribute('pathLength', '1');
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  var resizeRaf = 0;
+  window.addEventListener('resize', function () {
+    if (resizeRaf) return;
+    resizeRaf = window.requestAnimationFrame(function () {
+      resizeRaf = 0;
+      if (isMotionOn) {
+        measureParallax();
+        paintParallax();
+      }
+      if (deckOn) syncDeck();
     });
-  }
+  }, { passive: true });
 
-  function enableDeck() {
-    if (motionOn || !runway || items.length < 2) return;
-
-    motionOn = true;
-    activeIndex = -1;
-    root.classList.add('has-motion');
-    prepareConnectors();
-    measureDeck();
-
-    targetP = targetFromScroll();
-    currentP = targetP;
-    renderDeck(currentP);
-
-    if (totalEl) totalEl.textContent = pad2(items.length);
-  }
-
-  function disableDeck() {
-    if (!motionOn) return;
-
-    motionOn = false;
-    if (rafId) {
-      window.cancelAnimationFrame(rafId);
-      rafId = 0;
+  /* Re-measure once the webfonts and everything else have settled. */
+  function remeasure() {
+    if (isMotionOn) {
+      measureParallax();
+      paintParallax();
     }
-    lastTs = 0;
-    activeIndex = -1;
-    root.classList.remove('has-motion');
-    clearDeckStyles();
-    slots = [];
-    enterDist = [];
-    clearAt = [];
-    connectorHeights = [];
+    if (deckOn) syncDeck();
   }
 
-  function shouldAnimate() {
-    return !reduceMotion.matches && deckQuery.matches;
+  window.addEventListener('load', remeasure);
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(remeasure);
   }
 
-  function syncDeck() {
-    if (shouldAnimate()) {
-      if (!motionOn) enableDeck();
-    } else if (motionOn) {
-      disableDeck();
-    } else {
-      clearDeckStyles();
-    }
+  if (typeof reduceMq.addEventListener === 'function') {
+    reduceMq.addEventListener('change', syncMotionPreference);
+  } else if (typeof reduceMq.addListener === 'function') {
+    reduceMq.addListener(syncMotionPreference);
   }
 
-  function refreshDeck() {
-    if (!motionOn) return;
-    measureDeck();
-    targetP = targetFromScroll();
-    currentP = targetP;
-    renderDeck(currentP);
-  }
-
-  if (items.length > 1) {
-    window.addEventListener('scroll', onScroll, { passive: true });
-
-    window.addEventListener('resize', function () {
-      if (!motionOn || resizeRaf) return;
-      resizeRaf = window.requestAnimationFrame(function () {
-        resizeRaf = 0;
-        refreshDeck();
-      });
-    }, { passive: true });
-
-    window.addEventListener('load', refreshDeck);
-
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(refreshDeck);
-    }
-
-    if (typeof reduceMotion.addEventListener === 'function') {
-      reduceMotion.addEventListener('change', syncDeck);
-    } else if (typeof reduceMotion.addListener === 'function') {
-      reduceMotion.addListener(syncDeck);
-    }
-
-    if (typeof deckQuery.addEventListener === 'function') {
-      deckQuery.addEventListener('change', syncDeck);
-    } else if (typeof deckQuery.addListener === 'function') {
-      deckQuery.addListener(syncDeck);
-    }
-
-    syncDeck();
-  }
+  // Respect a saved scroll position on reload as well as motion preferences.
+  syncMotionPreference();
 })();
