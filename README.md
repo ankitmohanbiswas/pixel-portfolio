@@ -4,6 +4,9 @@ A small retro pixel-art notebook portfolio based on a hand-drawn sketch: a pixel
 
 No frameworks, no build step, no npm. Plain HTML, CSS and vanilla JavaScript — it works from a local `file://` open (with the font caveat below), any static host, and GitHub Pages.
 
+**Live site:** <https://ankitmohanbiswas.github.io/pixel-portfolio/>  
+**Repository:** <https://github.com/ankitmohanbiswas/pixel-portfolio>
+
 The type system pairs three deliberate roles rather than one novelty font everywhere:
 
 - **Doto** (dot-matrix display) — masthead, panel titles, project titles.
@@ -103,27 +106,31 @@ python -m http.server 8080
 
 The local server above avoids both and matches GitHub Pages, with zero browser console messages.
 
-## Deploy to GitHub Pages
+## Deployment (GitHub Pages)
 
-1. Create a new repository on GitHub, e.g. `pixel-portfolio` (do not reuse the old portfolio repository unless you intend to replace it).
-2. From the `pixel-portfolio` folder, initialise and push:
+The site is live at <https://ankitmohanbiswas.github.io/pixel-portfolio/> from the public repository `ankitmohanbiswas/pixel-portfolio`, branch **main**, folder **/ (root)**.
 
-   ```powershell
-   git init
-   git add .
-   git commit -m "Add pixel notebook portfolio"
-   git branch -M main
-   git remote add origin https://github.com/ankitmohanbiswas/pixel-portfolio.git
-   git push -u origin main
-   ```
+**To update it:** edit the files, then commit and push:
 
-3. On GitHub: **Settings → Pages → Build and deployment**. Choose **Deploy from a branch**, branch **main**, folder **/ (root)**, then **Save**.
-4. Wait a minute or two; the site appears at `https://ankitmohanbiswas.github.io/pixel-portfolio/`.
-5. All paths are relative (`style.css`, `script.js`, `assets/...`), so the site works from that subpath without changes. No build workflow or Actions file is required.
+```powershell
+git add .
+git commit -m "Update portfolio"
+git push
+```
+
+GitHub Pages redeploys automatically, usually within a minute or two. All paths are relative (`style.css`, `script.js`, `assets/...`), so the site works from the `/pixel-portfolio/` subpath without changes. No build workflow or Actions file is required.
+
+**Recreating from scratch:** create a public repository named `pixel-portfolio`, push this folder to `main`, then in **Settings → Pages → Build and deployment** choose **Deploy from a branch**, branch **main**, folder **/ (root)**, and **Save**. From this folder:
+
+```powershell
+git init -b main
+git add .
+git commit -m "Add pixel notebook portfolio"
+git remote add origin https://github.com/ankitmohanbiswas/pixel-portfolio.git
+git push -u origin main
+```
 
 If you prefer a user site (`https://ankitmohanbiswas.github.io/`), push these files to a repository named `ankitmohanbiswas.github.io` instead (or to a `docs/` folder with Pages configured accordingly).
-
-To update later: edit files, commit, push — Pages redeploys automatically.
 
 ## Responsive layout
 
