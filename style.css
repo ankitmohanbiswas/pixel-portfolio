@@ -19,8 +19,9 @@
 
 /* 1. Fonts ---------------------------------------------------------------- */
 /* Three local faces, each with one job (all SIL OFL 1.1, licence texts alongside):
-   - Doto        → dot-matrix display: masthead, panel titles, project titles
-   - Newsreader  → editorial text + italic asides: descriptions, names, tagline
+   - Doto        → dot-matrix display: masthead, panel titles, project titles and
+                   project descriptions (chunky pixel copy, see .project-desc)
+   - Newsreader  → editorial text + italic asides: roles, bullets, notes, tagline
    - DM Mono     → machine labels: buttons, dates, tags, numbers
    Local woff2 files keep the site fast, offline-friendly and GitHub Pages ready.
    If they fail to load, the fallback stacks in section 2 keep everything readable. */
@@ -894,7 +895,8 @@ main:focus { outline: none; }
   overflow: hidden;
   overflow: clip;
   /* Symmetric vertical padding keeps the chain centred on the circle's widest
-     line. 120px side padding keeps every row inside the ring (see README). */
+     line. Section 9 trims the side padding on desktop (≥1000px) so the index
+     cards can be larger; the compact panel (≤999px) sets its own padding. */
   padding: 56px 120px;
 }
 
@@ -1109,7 +1111,9 @@ html.has-deck .projects-count {
   transform-origin: 50% 0;
 }
 
-/* Index-card layer */
+/* Index-card layer. `cursor: pointer` is a fallback: .project-link::after
+   stretches over this whole box, so the entire tile is the click target
+   (and shows the hand cursor) wherever the pointer lands on the card. */
 .project {
   position: relative;
   z-index: 1;
@@ -1119,6 +1123,7 @@ html.has-deck .projects-count {
   border: 2.5px solid var(--ink);
   border-radius: 6px;
   box-shadow: 3px 3px 0 rgba(43, 33, 24, 0.18);
+  cursor: pointer;
   transform-origin: 50% 50%;
   transition: background-color 160ms ease, box-shadow 160ms ease;
 }
@@ -1153,11 +1158,7 @@ html.has-deck .projects-count {
 
 .project-link {
   flex: none;
-  display: inline-block;
-  padding: 3px 8px 4px;
-  background: var(--paper);
-  border: 2px solid var(--ink);
-  box-shadow: 3px 3px 0 var(--ink);
+  display: inline-flex;
   font-family: var(--font-mono);
   font-size: 18px;
   font-weight: 500;
@@ -1166,17 +1167,30 @@ html.has-deck .projects-count {
   text-transform: uppercase;
   color: var(--ink);
   text-decoration: none;
+}
+
+/* The pixel-button look lives on the inner face, so the <a> box itself never
+   moves or changes size. That keeps the stretched link below rock steady. */
+.project-link-face {
+  display: inline-block;
+  padding: 3px 8px 4px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
   transition: translate 120ms steps(2, end), box-shadow 120ms steps(2, end), background-color 140ms ease, color 140ms ease;
 }
 
-.project-link:hover {
+/* Hovering or focusing anywhere on the tile lights up the whole card (rules
+   above) and inverts this button: every part of the card leads to one place. */
+.project-link:hover .project-link-face,
+.project-link:focus-visible .project-link-face {
   background: var(--ink);
   color: var(--paper-light);
   translate: -1px -1px;
   box-shadow: 4px 4px 0 var(--accent);
 }
 
-.project-link:active {
+.project-link:active .project-link-face {
   translate: 2px 2px;
   box-shadow: 1px 1px 0 var(--ink);
 }
@@ -1186,10 +1200,26 @@ html.has-deck .projects-count {
   outline-offset: 3px;
 }
 
+/* Stretched hit area: covers the whole index card (border included), so a
+   click or tap anywhere on the tile follows this link. -2.5px matches the
+   card border width (2px on phones adds half a pixel, nothing visible). */
+.project-link::after {
+  content: "";
+  position: absolute;
+  inset: -2.5px;
+  z-index: 2;
+}
+
+/* Project copy is set in Doto (chunky pixel dots) so every description reads
+   like in-game dialogue; weight + ROND 0 keep the strokes blocky, not round. */
 .project-desc {
   margin-top: 5px;
+  font-family: var(--font-display);
+  font-variation-settings: "ROND" 0, "wght" 800;
   font-size: 20px;
-  line-height: 1.4;
+  font-weight: 800;
+  line-height: 1.32;
+  letter-spacing: 0.005em;
   color: var(--ink-soft);
   text-wrap: pretty;
 }
@@ -1273,6 +1303,95 @@ html.has-deck .projects-count {
 @media (min-width: 1360px) {
   .orbit {
     max-width: 940px;
+  }
+}
+
+/* Wide desktop (≥1600px): the shell gets 80px wider and the circle grows to
+   1000px, giving the project tiles even more room (clamped by height when
+   pinned, see section 10). */
+@media (min-width: 1600px) {
+  :root {
+    --shell-max: 1440px;
+  }
+
+  .orbit {
+    max-width: 1000px;
+  }
+}
+
+/* Desktop tiles (≥1000px): one card now fills a big share of the circle.
+   Trimmed orbit padding + a wider node gutter let the card grow, and the
+   typography scales up with it: 27–34px titles, 20–24px pixel descriptions
+   on a fixed three-line block (min-height 3.72em = 3 × 1.24 line-height) so
+   every card keeps the same height and the four-card chain still fits inside
+   the pinned circle (checked from 1000×880 to 1920×1080). Phones and the
+   compact tablet panel (≤999px) keep their own tighter rules below. */
+@media (min-width: 1000px) {
+  .orbit {
+    padding: clamp(34px, 4vh, 52px) clamp(52px, 4.4vw, 64px);
+  }
+
+  .project-chain {
+    --chain-gap: clamp(14px, 1.7vh, 18px);
+    --stack-dx: 14px;
+    --stack-dy: 17px;
+    --stack-rot: 1.8deg;
+  }
+
+  .chain-item {
+    grid-template-columns: 42px minmax(0, 1fr);
+    column-gap: 18px;
+  }
+
+  .chain-node {
+    width: 42px;
+    height: 42px;
+    font-size: 20px;
+  }
+
+  .chain-connector {
+    left: 17px;
+    top: 45px;
+    height: calc(100% - 45px + var(--chain-gap));
+  }
+
+  /* Column flex pins the tag row to the bottom edge on every card. */
+  .project {
+    display: flex;
+    flex-direction: column;
+    padding: clamp(12px, 1.5vh, 17px) clamp(18px, 1.4vw, 26px) clamp(14px, 1.7vh, 19px);
+  }
+
+  .project-title {
+    font-size: clamp(27px, 1.8vw + 0.4vh, 34px);
+    font-variation-settings: "ROND" 0, "wght" 850;
+    font-weight: 850;
+  }
+
+  .project-link {
+    font-size: 19px;
+  }
+
+  .project-link-face {
+    padding: 4px 10px 5px;
+  }
+
+  .project-desc {
+    margin-top: clamp(5px, 0.7vh, 8px);
+    min-height: 3.72em;
+    font-size: clamp(20px, 1.2vh + 0.55vw, 24px);
+    line-height: 1.24;
+  }
+
+  .tag-list {
+    margin-top: auto;
+    padding-top: clamp(6px, 0.8vh, 9px);
+    gap: 4px 12px;
+    font-size: 19px;
+  }
+
+  .tag-list li + li::before {
+    margin-right: 12px;
   }
 }
 
@@ -1496,7 +1615,7 @@ html.has-deck .projects-count {
 
   .project-desc {
     font-size: 19px;
-    line-height: 1.38;
+    line-height: 1.3;
   }
 
   .tag-list {
@@ -1618,6 +1737,12 @@ html.deck-pin .orbit {
 @media (min-width: 1360px) {
   html.deck-pin .orbit {
     max-width: min(940px, calc(100vh - 24px));
+  }
+}
+
+@media (min-width: 1600px) {
+  html.deck-pin .orbit {
+    max-width: min(1000px, calc(100vh - 24px));
   }
 }
 

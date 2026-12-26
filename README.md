@@ -13,14 +13,15 @@ The pixel-notebook look is back, with the content edits kept and a new stack-unf
 
 - **Masthead:** uppercase Doto dot-matrix **ANKIT'S MAGNUM OPUS**, italic Newsreader tagline `projects built.` with a blinking pixel caret, orange square marker, and a filled ink **Download CV** button with a pixel download icon and orange offset shadow.
 - **Typography:** three local faces, each with one job:
-  - **Doto** — dot-matrix display: masthead, panel titles, project titles.
-  - **Newsreader** (roman + italic) — body copy, roles, descriptions, notes, tagline.
+  - **Doto** — dot-matrix display: masthead, panel titles, project titles and project descriptions (chunky, pixelated dialogue-style copy).
+  - **Newsreader** (roman + italic) — body copy, roles, notes, tagline.
   - **DM Mono** (400/500) — labels, dates, buttons, tags, counters, footer.
 - **Capybara:** inline pixel-art SVG; slow idle blink, happy eyes/ears/orange/hoof wiggle on hover and keyboard focus, plus a replayable happy burst on click/tap/Enter/Space.
 - **Experience first:** Research Intern at Boise State University (Idaho, USA), Jun 2026 – Present, Supervisor Prof. Zhuang, with the QVIB paper and noisy-label-loss bullets. Education follows (college first, then Class 10 / Class 12 school marks); Contact is the third card with the single-word heading **Contact**.
 - **Paper cards:** cream paper-grain background, chunky ink borders, offset shadows, orange accent tabs/icons, dashed and pixel-ruled dividers.
 - **Orbit + stars:** a dashed circle with a dotted inner ring, four pixel stars, and a hand-drawn squiggle chain between numbered nodes. The stars and the ring drift on scroll (vertical/rotation only), and the ring keeps turning.
 - **Project chain as a stack of layers:** at rest project 01 sits at the front, with 02–04 fanned out behind it, each layer peeking a little further right and down than the card in front. Scrolling takes the layers out of the pile one at a time and drops them straight down into a clean vertical chain: 02 comes down vertically to join 01, then 03 below 02, then 04 below 03, while the layers still waiting ride along in the pile. Numbered nodes stamp in, squiggles draw, the current card gets the orange shadow and node, and the header readout counts `01 / 04` → `04 / 04`. Only one layer moves at a time, it drops vertically (no sideways arc), settled cards never overlap, and scrolling back rewinds the stack.
+- **Bigger desktop tiles, one-link cards:** at ≥ 1000px each card fills most of the orbit (roughly 690–812px wide), with Doto pixel descriptions on a three-line block and tags pinned to the bottom edge. The whole tile is a single link: click or tap anywhere on a card — title, description, tags, padding or border — to open that project's destination in a new tab. The ≤ 999px compact panel and phone layouts keep their own original card sizing.
 - **Motion:** eased reveal transforms via `requestAnimationFrame`, scroll-linked parallax, orbit ring rotation, capybara reactions, blinking caret, nudging hint arrow.
 
 ## Files
@@ -70,26 +71,35 @@ All text lives in `index.html`; comments beginning with `EDIT:` mark the spots.
 Each project is one `<li class="chain-item">` inside `<ol class="project-chain">` in `index.html`:
 
 1. Update the number in `.chain-node` (`01`–`04`).
-2. Update `.project-title`, the `.project-link` URL (or remove the link), `.project-desc` and the `.tag-list` items.
+2. Update `.project-title`, the tile destination (see **Whole-tile links** below), `.project-desc` and the `.tag-list` items.
 3. To **add** a project, copy an existing `<li class="chain-item">…</li>` block together with its `.chain-connector` SVG and paste it before the last item. The old last item now has a next item, so give it the same connector line right after its `.chain-node` span:
    ```html
    <svg class="chain-connector" viewBox="0 0 8 40" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M4 0 L1 5 L7 10 L1 15 L7 20 L1 25 L7 30 L1 35 L4 40" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
    ```
    To **remove** one, delete its whole `<li>` block; if it was the last item, remove the `.chain-connector` SVG from the new last item. Update the initial `#project-total` text as well — `script.js` rewrites it at runtime, counts the items itself and spreads the unfold windows across however many layers there are. Renumber `.chain-node` afterwards.
-4. The deck is tuned for four projects inside the circle. With more (or longer) cards, check that the fully unfolded chain still fits inside `.orbit` at desktop sizes (the circle is square); adjust the `.orbit` padding or tighten copy/card spacing if needed.
+4. The deck is tuned for four projects inside the circle. With more projects or longer copy, check that the fully unfolded chain still fits inside `.orbit` at pinned desktop sizes (1000×880 and 1440×900 are the tightest); shorten copy or trim `.orbit` padding / spacing if needed.
 
-Keep each description around 110–125 characters so it stays at two lines in the desktop circle and at a readable length in the compact panel.
+Keep each description within roughly 100–130 characters so it stays inside the desktop card's three-line block (`min-height: 3.72em`) and remains a comfortable 6–10 lines on phones. Longer copy still displays, but it makes that card taller, so re-check the pinned desktop circle.
 
-Project-link notes:
+**Whole-tile links (the card's destination):**
 
-- `MarketPulse` → `https://github.com/ankitmohanbiswas/MARKETPULSE`
-- `SchemeShield` → `https://github.com/ankitmohanbiswas/SCHEME-SHIELD`
-- `Molecular Quantum Layer` and `Tuition Agent` have no verified public repository URL yet, so both currently point to your GitHub profile. Replace them with the exact repository links once public.
+- Each card has one real link: the `.project-link` anchor in its header. The CSS pseudo-element `.project-link::after` stretches over the whole card — border included — so a click or tap anywhere on the tile (title, description, tags or blank padding) opens the same destination in a new tab. It is CSS-only and works with JavaScript disabled. Waiting layers in the stack have `pointer-events: none`, so their peeking edges and the gaps between cards do not navigate.
+- The visible label must describe the destination. Keep the label inside `<span class="project-link-face">…</span>`, keep `↗` marked `aria-hidden="true"`, and keep the `.sr-only` “(opens in a new tab)” note. Use `target="_blank" rel="noopener noreferrer"` for external pages.
+- Current destinations are placeholders:
+  - **Molecular Quantum Layer** → `https://github.com/ankitmohanbiswas` (GitHub profile; no verified public project URL yet)
+  - **Tuition Agent** → `https://github.com/ankitmohanbiswas` (GitHub profile; no verified public project URL yet)
+  - **MarketPulse** → `https://github.com/ankitmohanbiswas/MARKETPULSE` (repository)
+  - **SchemeShield** → `https://github.com/ankitmohanbiswas/SCHEME-SHIELD` (repository)
+- All four labels currently read **GitHub ↗** because all four destinations are GitHub pages. When a live site or exact repository is ready, change that card's `href` and update its visible label so it matches, for example:
+  ```html
+  <a class="project-link" href="https://your-live-site.example" target="_blank" rel="noopener noreferrer"><span class="project-link-face">Live site <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></span></a>
+  ```
+  The whole tile follows the new destination automatically because the stretched hit area belongs to whichever `.project-link` sits in the card. If you ever remove the anchor entirely, remove `.project`'s `cursor: pointer` fallback too (the tile then stops being clickable).
 
 ### Colours, fonts and grain
 
 - **Colours:** edit the custom properties in `:root` at the top of `style.css` (`--paper`, `--paper-light`, `--ink`, `--ink-soft`, `--muted`, `--accent`, `--accent-deep`, `--gold`, `--moss`, `--focus`). `--accent` is for shapes, the active node, the current-card shadow and highlights; `--accent-deep` keeps small text AA-readable; `--focus` is the 3px keyboard outline.
-- **Fonts:** local files in `assets/fonts/`. The three roles are `--font-display`, `--font-body` and `--font-mono` in `:root`. If a file fails to load, fallback stacks (Lucida Console / Courier New for display, Georgia / Times New Roman for text, Lucida Console / Courier New for labels) keep the page readable. If you swap a family, update its `@font-face` rules in `style.css` and the matching token in `:root`.
+- **Fonts:** local files in `assets/fonts/`. The three roles are `--font-display` (Doto), `--font-body` (Newsreader) and `--font-mono` (DM Mono) in `:root`. Doto also sets `.project-desc` at weight 800 with `font-variation-settings: "ROND" 0, "wght" 800` for the blocky pixel look. If a file fails to load, fallback stacks (Lucida Console / Courier New for display, Georgia / Times New Roman for text, Lucida Console / Courier New for labels) keep the page readable. If you swap a family, update its `@font-face` rules in `style.css` and the matching token in `:root`.
 - **Film grain:** inline `<svg class="grain">` in `index.html`; adjust opacity in `.grain` in `style.css`.
 - **Capybara:** inline SVG inside `<button class="pet">` in `index.html`; poses, blink timing and colours live in the header section of `style.css`. `script.js` adds a replayable `.is-happy` burst on click/tap/Enter/Space. Hover and focus-visible poses are pure CSS.
 
@@ -100,9 +110,9 @@ The HTML is a plain ordered list first. With JavaScript enabled, `script.js` add
 ### Starting stack
 
 - All layer positions come from the real DOM layout (natural slots) plus three CSS custom properties on `.project-chain`, which `script.js` reads so the CSS breakpoints stay in charge of the pile size:
-  - default: `--stack-dx: 12px; --stack-dy: 14px; --stack-rot: 1.8deg;`
-  - ≤ 999px: `6px / 10px / 1.3deg`
-  - ≤ 640px: `3px / 10px / 1deg`
+  - desktop ≥ 1000px: `--stack-dx: 14px; --stack-dy: 17px; --stack-rot: 1.8deg;`
+  - compact panel ≤ 999px: `6px / 10px / 1.3deg`
+  - phones ≤ 640px: `3px / 10px / 1deg`
 - Every waiting layer (`02`, `03`, `04`) is bottom- and right-aligned behind the card in front of it: it peeks `dx` further to the right and `dy` further down than that card, with a small alternating rotation (the fan) and a 1.6%-per-layer shrink (`STACK_SHRINK`). The cascade of right and bottom edges is what makes the pile readable, and the offsets are sized to stay inside `.orbit`'s clipped padding at every width. Waiting layers show only their paper, border and shadow: their text, link and node stay hidden (`visibility: hidden`, `opacity: 0`, no pointer events, removed from the tab order and accessibility tree).
 - Card 01 stays fixed at the front of the stack (z-index 30); waiting layers sit behind it in order (`10 − index`).
 
@@ -112,8 +122,9 @@ The HTML is a plain ordered list first. With JavaScript enabled, `script.js` add
 - A moving layer is eased with `easeInOutCubic` and drops vertically with monotonic downward travel. Its right and bottom tuck offsets shrink monotonically to zero, so the only sideways movement is the few pixels needed to un-tuck from behind the layer above and line up flush with it — no sideways arc, no outward bulge, no overshoot. Its shrink and stack rotation return to none, and it lands with a 1.2° wobble (`LANDING_WOBBLE`) exactly on its natural layout slot. Only one layer is ever in motion; the layers still in the pile ride along behind it, so `02` drops out below `01` with `03`–`04` still stacked behind, then `03` drops out with `04` behind, then `04` drops last.
 - The dropping layer slides **behind** already-settled cards and above the still-waiting stack. Its copy is already printed on the card and fades in over the first third of the move, so it emerges from under the card above (no blank card) rather than popping in after landing.
 - The layer's node stamps in just before the handover. Once its top edge has cleared the card above (and at 86% of its drop at the earliest), it becomes `.is-current`: its node turns orange, its card gets the orange offset shadow, and the header readout advances (`01 / 04` → `04 / 04`). The squiggle connector for the layer below draws in as that layer lands.
-- Fully landed layers have identity transforms and sit in their natural layout slots with the CSS `--chain-gap` between them (16px default, 14px ≤ 999px). They never overlap each other. Scrolling back up runs the sequence in reverse and the cards tuck behind 01 again.
+- Fully landed layers have identity transforms and sit in their natural layout slots with the CSS `--chain-gap` between them (`clamp(14px, 1.7vh, 18px)` on desktop ≥ 1000px, 14px in the compact panel). They never overlap each other. Scrolling back up runs the sequence in reverse and the cards tuck behind 01 again.
 - Scroll progress is smoothed with a `requestAnimationFrame` follow (it catches up in a fraction of a second), so big jumps such as PageDown, Home/End or a quick wheel flick still play as an unfold. The page snaps to exact progress when the difference is negligible.
+- **Keyboard tabbing into a folded chain:** when the Tab key moves focus onto a project link, `script.js` immediately snaps the deck to fully open (`p = 1`) and holds it open while focus stays inside the chain, even as the browser scrolls the focused link into view. That makes all four links visible and reachable in order instead of skipping the hidden waiting layers. Leaving the chain (Tab/Shift+Tab) or pressing the pointer releases the hold, and the deck returns to following scroll. Script focus and ordinary mouse clicks do not trigger the hold.
 
 ### Two deck modes
 
@@ -127,7 +138,7 @@ The HTML is a plain ordered list first. With JavaScript enabled, `script.js` add
 ### Reduced motion, no script, print
 
 - With `prefers-reduced-motion: reduce`, ambient and automatic motion is switched off: no parallax or orbit-ring drift, no blinking caret, pet or arrow animations, no smooth scrolling, no landing wobble, no transitions, and no catch-up smoothing (the deck follows scroll 1:1 and jumps straight to the new progress on PageDown/Home/End instead of easing there). The stack unfold itself **stays on**, because the visitor drives every step by scrolling — the layers still drop out of the pile into the vertical chain, just without the flourishes. The preference is watched live, so toggling it turns parallax/wobble off or on without losing the current unfold position.
-- With JavaScript disabled/blocked, no deck is created: all four projects render from HTML/CSS alone as a plain visible vertical chain, nodes and squiggles shown, no counter or hint. Download CV, mailto and social links still work.
+- With JavaScript disabled/blocked, no deck is created: all four projects render from HTML/CSS alone as a plain visible vertical chain, nodes and squiggles shown, no counter or hint. Whole-tile links are CSS-only, so clicking any card still opens its destination; Download CV, mailto and social links still work.
 - Print hides grain, skip link, pet, CV button, stars and project status bits, and unwraps the deck into a flat list.
 
 Tuning lives near the top of section 3 in `script.js` (mode thresholds and timings) and in sections 7, 9 and 10 of `style.css` (stack offsets, gaps, orbit padding, card sizing).
@@ -160,9 +171,11 @@ GitHub Pages redeploys automatically, usually within a minute or two. All paths 
 
 ## Responsive layout
 
-- **≥ 1360px:** two columns — Experience / Education / Contact cards on the left, the orbit and project chain on the right (workspace max 1360px, shell gutters up to 48px). The orbit's column width is capped at 926–940px depending on the shell; while pinned it is further clamped to the viewport height.
+- **≥ 1600px:** two columns; the shell widens to 1440px and the orbit to 1000px (further clamped by viewport height while pinned, `min(1000px, 100vh − 24px)`), giving project tiles about 812px width at 1920×1080 or 1600×765.
+- **1360–1599px:** two columns — Experience / Education / Contact cards on the left, the orbit and project chain on the right (workspace max 1360px, shell gutters up to 48px). The orbit's column width is capped at 926–940px depending on the scrollbar; while pinned it is further clamped to `min(940px, 100vh − 24px)`.
 - **1000–1359px:** one workspace column: Experience spans the top, Education and Contact share the next row, and the orbit runs full-width underneath (up to 920px). The deck scrubs unless the window is at least 880px tall, in which case it pins.
-- **≤ 999px:** the orbit switches to a compact rounded panel (max 680px wide) with tighter stack offsets; pins only when the panel fits whole (≥ 860px tall); otherwise scrubs.
+- **Desktop tiles (≥ 1000px):** the orbit padding is trimmed to `clamp(34px, 4vh, 52px) clamp(52px, 4.4vw, 64px)` and the node gutter widened so cards can be much larger (for example 689×179 at 1440×900, 750×175 at 1366×768, 812×204 at 1920×1080). Titles are 27–34px Doto, descriptions 20–24px Doto on a fixed three-line block (`min-height: 3.72em`, line-height 1.24), link faces and tags are 19px, nodes are 42px, and `--chain-gap` is `clamp(14px, 1.7vh, 18px)`. Each card is a column flex box so the tag row pins to the bottom edge and all four cards share one height at a given desktop size.
+- **≤ 999px:** mobile/tablet layout is kept separate and unchanged: the orbit switches to a compact rounded panel (max 680px wide) with tighter stack offsets; pins only when the panel fits whole (≥ 860px tall); otherwise scrubs. Descriptions use the same Doto face (20px / 1.32 here, 19px / 1.3 on phones ≤ 640px).
 - **≤ 699px:** the side column and project area stack in one column (max 560px).
 - **≤ 640px:** phone header sizes, one project row rhythm (title → GitHub button → description → tags), full-width cards, tighter orbit padding, hint hidden.
 - **≤ 420px:** CV icon hidden, title 22px, 50px pet, slightly tighter orbit/panel gutters and school-mark rows.
@@ -173,11 +186,12 @@ GitHub Pages redeploys automatically, usually within a minute or two. All paths 
 - Semantic landmarks (`header`, `main`, `aside`, `section`, `footer`), one `h1`, logical heading levels; project titles are `h3` inside an ordered list of `<article>` index cards.
 - Skip link first in the tab order; it becomes visible on focus and moves focus straight to `<main>` (`tabindex="-1"`, outline suppressed on the wrapper only). The next Tab lands on the first control inside main (the email link). Every interactive control has a visible 3px `--focus` outline with offset.
 - The capybara is a real `<button>` with an `aria-label`: click/tap, Enter and Space replay the happy burst; hover and keyboard focus trigger it in CSS. Its ear, eye and orange pieces are decorative SVG.
-- Decorative SVG (grain, icons, stars, connectors, nodes), panel codes, the `01 / 04` readout and the scroll hint are hidden from assistive tech. New-tab links carry hidden “(opens in a new tab)” text. The 3D/layer transforms happen on real DOM cards so project text stays selectable and styled.
-- Waiting layers in the stack use `visibility: hidden` and `pointer-events: none`, so keyboard users cannot tab into hidden project links; as soon as a layer starts moving, its card becomes focusable. All four project links are focusable at the end of the unfold.
+- Decorative SVG (grain, icons, stars, connectors, nodes), panel codes, the `01 / 04` readout and the scroll hint are hidden from assistive tech. New-tab links carry hidden “(opens in a new tab)” text. The 3D/layer transforms happen on real DOM cards so every card's content is real, styled, screen-reader-readable text.
+- Waiting layers in the stack use `visibility: hidden` and `pointer-events: none`, so keyboard users cannot tab into hidden project links and clicks on their peeking edges do nothing. When Tab moves focus onto a project link while the stack is folded, `script.js` snaps the deck fully open and holds it open while focus remains in the chain, so all four links become visible, scroll into view and stay in the Tab order; leaving the chain or pressing the pointer releases the hold.
+- Each project card is one link target for everyone: the `.project-link` anchor carries the destination and its transparent `::after` overlays the whole card above the copy. Pointer/touch users can click anywhere on the tile, hovering lights the card and inverts the GitHub face, keyboard focus shows the 3px `--focus` outline around the button, and Enter opens the destination in a new tab. Gaps between cards and the ring background are not links.
 - `prefers-reduced-motion: reduce` stops the blink, pet/arrow/caret animations, smooth scrolling, parallax, ring drift, transitions, landing wobble and catch-up smoothing; the project chain stays a directly scroll-driven unfold (see above).
-- Without the script, all content is visible in the plain chain and Download CV still works.
-- Tested with keyboard-only navigation, reduced-motion (fresh and toggled live), script blocked, `file://`, and across the viewport matrix; no console errors or failed requests.
+- Without the script, all content is visible in the plain chain, whole-tile links still work, and Download CV still works.
+- Tested with keyboard-only navigation (pin and scrub modes), touch taps, reduced-motion (fresh and toggled live), script blocked, `file://`, and across the viewport matrix; no console errors or failed requests.
 
 ## Font licences
 
@@ -190,4 +204,4 @@ All three families are distributed under the **SIL Open Font License, Version 1.
 ## Known placeholders
 
 - School name: not supplied; Education shows the school marks under a generic **School** label.
-- Repositories for **Molecular Quantum Layer** and **Tuition Agent**: not verified/public yet; both links currently open the GitHub profile.
+- Hosted project destinations: none supplied yet. **Molecular Quantum Layer** and **Tuition Agent** currently open the GitHub profile; **MarketPulse** and **SchemeShield** open their GitHub repositories. All four labels read **GitHub ↗** because those destinations are GitHub pages. When live sites or exact public repositories exist, update each card's `href` and `.project-link-face` label (see Projects → Whole-tile links).

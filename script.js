@@ -24,6 +24,11 @@
       - scrub (narrow or short windows): the rounded orbit scrolls normally
               and progress follows its trip through the viewport.
 
+      Keyboard focus: when Tab lands on a project link while the stack is
+      folded, the deck snaps fully open and stays open while focus remains
+      inside the chain, so every project link is visible and reachable;
+      leaving the chain or pressing the pointer returns control to scroll.
+
       With JavaScript disabled no deck class is added and every project is a
       plain visible card in the vertical chain. With prefers-reduced-motion:
       reduce, ambient motion (parallax, ring drift, CSS animations, the landing
@@ -233,6 +238,7 @@
   var deckLastTs = 0;
   var deckActive = -1;
   var deckCounter = '';
+  var focusOpen = false;      // Tab focus is inside the chain: hold it fully unfolded
   var stackDx = 12;           // px each stacked layer peeks out to the right (read from CSS)
   var stackDy = 14;           // px each stacked layer peeks out at the bottom (read from CSS)
 
@@ -323,6 +329,9 @@
 
   function readTarget() {
     if (!deckOn) return 0;
+    // Keyboard focus inside the chain keeps every layer open, even if the page
+    // scrolls to bring the focused link into view.
+    if (focusOpen) return 1;
     return clamp((getScrollY() - progressStart) / progressTravel, 0, 1);
   }
 
@@ -551,6 +560,64 @@
   }
 
   if (totalEl) totalEl.textContent = pad2(items.length);
+
+  /* Keyboard tabbing into the chain. The waiting layers hide their links, so a
+     Tab visitor would otherwise jump from card 01 straight to the footer. When
+     a project link takes focus from the Tab key, snap the whole deck open and
+     hold it open while focus stays in the chain (readTarget() returns 1), even
+     as the browser scrolls each focused link into view. Leaving the chain or
+     pressing the pointer releases the hold and the deck follows scroll again.
+     Script focus / pointer clicks do not trigger the hold. */
+  var tabbing = false;
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Tab') tabbing = true;
+  }, true);
+
+  document.addEventListener('keyup', function (event) {
+    if (event.key === 'Tab') tabbing = false;
+  }, true);
+
+  document.addEventListener('pointerdown', function () {
+    tabbing = false;
+    releaseFocusOpen();
+  }, true);
+
+  function releaseFocusOpen() {
+    if (!focusOpen) return;
+    focusOpen = false;
+    if (!deckOn) return;
+    targetP = readTarget();
+    queueDeckFrame();
+  }
+
+  function unfoldForFocus() {
+    if (!deckOn || !progressTravel || !geo) return;
+    focusOpen = true;
+    if (deckRaf) {
+      window.cancelAnimationFrame(deckRaf);
+      deckRaf = 0;
+    }
+    deckLastTs = 0;
+    targetP = 1;
+    displayP = 1;
+    paintDeck(1);
+  }
+
+  if (chain) {
+    chain.addEventListener('focusin', function (event) {
+      var target = event.target;
+      if (!tabbing || !target || !target.classList || !target.classList.contains('project-link')) return;
+      unfoldForFocus();
+    });
+
+    chain.addEventListener('focusout', function (event) {
+      if (!focusOpen) return;
+      var next = event.relatedTarget;
+      if (next && chain.contains(next)) return;
+      releaseFocusOpen();
+    });
+  }
 
   /* ------------------------------------------------------------------------
      Motion preferences + events
